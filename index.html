@@ -23,6 +23,23 @@
       scrollbar-width: none;
     }
 
+    /* 智慧隱藏式導覽列（Auto-Hide Sticky Header） */
+    .smart-sticky-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      transform: translateY(0);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease;
+      will-change: transform;
+    }
+    .smart-sticky-header.header-hidden {
+      transform: translateY(-100%);
+      pointer-events: none;
+    }
+    .smart-sticky-header.header-scrolled {
+      box-shadow: 0 6px 20px -4px rgba(15, 23, 42, 0.08), 0 2px 6px -1px rgba(15, 23, 42, 0.04);
+    }
+
     .merch-visual {
       transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.25s ease, opacity 0.25s ease, box-shadow 0.25s ease;
     }
@@ -65,8 +82,8 @@
 </head>
 <body class="min-h-screen pb-14">
 
-  <!-- 頂部固定導覽列 -->
-  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200/85 shadow-2xs">
+  <!-- 智慧隱藏式頂部導覽列（Auto-Hide Sticky Header） -->
+  <header id="main-header" class="smart-sticky-header bg-white/95 backdrop-blur-md border-b border-slate-200/85 shadow-2xs">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
       <!-- 第一列：品牌標題（左）＋ 三語切換與個人帳號膠囊（右） -->
       <div class="flex flex-wrap items-center justify-between gap-3">
@@ -3223,9 +3240,80 @@
     }
 
     // =========================================================================
-    // 11. DOMContentLoaded 立即啟動（0ms 秒開渲染）
+    // 11. 智慧隱藏式導覽列（Auto-Hide Sticky Header）滾動偵測邏輯
+    // =========================================================================
+    function initSmartStickyHeader() {
+      const header = document.getElementById('main-header');
+      if (!header) return;
+
+      let lastScrollY = Math.max(0, window.scrollY || window.pageYOffset || 0);
+      let ticking = false;
+      const DOWN_THRESHOLD = 6; // 往下滑動防抖閾值 (px)
+      const UP_THRESHOLD = 4;   // 往上回滑靈敏觸發閾值 (px)
+
+      const updateHeaderVisibility = () => {
+        const currentScrollY = Math.max(0, window.scrollY || window.pageYOffset || 0);
+        // 動態計算最頂端緩衝區（約導覽列高度的 55%，最少 64px）
+        const topBuffer = Math.max(64, Math.round(header.offsetHeight * 0.55));
+        const delta = currentScrollY - lastScrollY;
+
+        // 離開最頂端時增添懸浮層次陰影
+        if (currentScrollY > 12) {
+          header.classList.add('header-scrolled');
+        } else {
+          header.classList.remove('header-scrolled');
+        }
+
+        // 在最頂端緩衝區內：永遠顯示並固定
+        if (currentScrollY <= topBuffer) {
+          header.classList.remove('header-hidden');
+          lastScrollY = currentScrollY;
+          ticking = false;
+          return;
+        }
+
+        // 往下滑動且離開緩衝區：立即取消固定感並平滑往上收起
+        if (delta > 0) {
+          if (delta > DOWN_THRESHOLD) {
+            header.classList.add('header-hidden');
+            lastScrollY = currentScrollY;
+          } else if (header.classList.contains('header-hidden')) {
+            // 已收起狀態下持續追蹤最低點，確保一旦反轉往上滑動即可立即觸發
+            lastScrollY = currentScrollY;
+          }
+        }
+        // 稍微往回（往上）滑動：無論滑到頁面多深，馬上滑出恢復固定
+        else if (delta < 0) {
+          if (delta < -UP_THRESHOLD) {
+            header.classList.remove('header-hidden');
+            lastScrollY = currentScrollY;
+          } else if (!header.classList.contains('header-hidden')) {
+            // 已顯示狀態下持續追蹤最高點，確保一旦反轉往下滑動即可順暢收起
+            lastScrollY = currentScrollY;
+          }
+        }
+
+        ticking = false;
+      };
+
+      window.addEventListener('scroll', () => {
+        if (!ticking) {
+          window.requestAnimationFrame(updateHeaderVisibility);
+          ticking = true;
+        }
+      }, { passive: true });
+
+      // 鍵盤 Tab 聚焦到導覽列內的元素時自動滑出，確保無障礙操作順暢
+      header.addEventListener('focusin', () => {
+        header.classList.remove('header-hidden');
+      });
+    }
+
+    // =========================================================================
+    // 12. DOMContentLoaded 立即啟動（0ms 秒開渲染）
     // =========================================================================
     document.addEventListener('DOMContentLoaded', () => {
+      initSmartStickyHeader();
       detectDefaultLanguage();
 
       const urlParams = new URLSearchParams(window.location.search);
