@@ -266,7 +266,7 @@
 
     <!-- 官方網站與周邊傳送門捷徑列 -->
     <div class="bg-[#EAF6FC]/65 border-t border-[#3388BB]/15">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-1.5 flex items-center gap-2 overflow-x-auto no-scrollbar">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-1.5 flex items-center md:flex-wrap gap-2 overflow-x-auto no-scrollbar md:overflow-visible">
         <span class="shrink-0 text-[11px] font-bold text-[#3388BB] flex items-center gap-1 pr-1">
           <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
             <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
@@ -274,14 +274,30 @@
           </svg>
           <span id="ui-official-portal">官方傳送門：</span>
         </span>
-        <div id="header-official-links" class="flex items-center gap-1.5 shrink-0"></div>
+        <div id="header-official-links" class="flex items-center md:flex-wrap gap-1.5 shrink-0 md:shrink"></div>
       </div>
     </div>
 
     <!-- 周邊品類水平分頁標籤 -->
     <div class="bg-slate-50/90 border-t border-slate-200/70">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div id="category-tabs" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-2"></div>
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative flex items-center">
+        <button
+          id="btn-cat-scroll-left"
+          type="button"
+          aria-label="Scroll categories left"
+          class="hidden md:hidden shrink-0 mr-1 w-7 h-7 rounded-full bg-white border border-slate-200 shadow-xs text-slate-600 hover:text-[#3388BB] items-center justify-center text-xs cursor-pointer"
+        >
+          ‹
+        </button>
+        <div id="category-tabs" class="flex-1 flex items-center md:flex-wrap gap-1.5 overflow-x-auto no-scrollbar md:overflow-visible py-2 scroll-smooth"></div>
+        <button
+          id="btn-cat-scroll-right"
+          type="button"
+          aria-label="Scroll categories right"
+          class="hidden md:hidden shrink-0 ml-1 w-7 h-7 rounded-full bg-white border border-slate-200 shadow-xs text-slate-600 hover:text-[#3388BB] items-center justify-center text-xs cursor-pointer"
+        >
+          ›
+        </button>
       </div>
     </div>
   </header>
@@ -2109,6 +2125,24 @@
           renderAll();
         });
       });
+
+      updateCategoryScrollButtons();
+    }
+
+    function updateCategoryScrollButtons() {
+      const el = document.getElementById('category-tabs');
+      const leftBtn = document.getElementById('btn-cat-scroll-left');
+      const rightBtn = document.getElementById('btn-cat-scroll-right');
+      if (!el || !leftBtn || !rightBtn) return;
+
+      const isMobile = window.innerWidth < 768;
+      const canScrollLeft = isMobile && el.scrollLeft > 4;
+      const canScrollRight = isMobile && (el.scrollLeft + el.clientWidth < el.scrollWidth - 4);
+
+      leftBtn.classList.toggle('hidden', !canScrollLeft);
+      leftBtn.classList.toggle('flex', canScrollLeft);
+      rightBtn.classList.toggle('hidden', !canScrollRight);
+      rightBtn.classList.toggle('flex', canScrollRight);
     }
 
     function renderMemberFilters() {
@@ -3341,6 +3375,16 @@
       document.querySelectorAll('.lang-btn').forEach(btn => {
         btn.addEventListener('click', () => applyLanguage(btn.dataset.lang, true));
       });
+
+      const catTabsEl = document.getElementById('category-tabs');
+      const btnCatLeft = document.getElementById('btn-cat-scroll-left');
+      const btnCatRight = document.getElementById('btn-cat-scroll-right');
+      if (catTabsEl && btnCatLeft && btnCatRight) {
+        btnCatLeft.addEventListener('click', () => catTabsEl.scrollBy({ left: -180, behavior: 'smooth' }));
+        btnCatRight.addEventListener('click', () => catTabsEl.scrollBy({ left: 180, behavior: 'smooth' }));
+        catTabsEl.addEventListener('scroll', updateCategoryScrollButtons, { passive: true });
+        window.addEventListener('resize', updateCategoryScrollButtons, { passive: true });
+      }
 
       document.getElementById('btn-open-auth').addEventListener('click', openAuthModal);
       document.getElementById('btn-banner-login').addEventListener('click', openAuthModal);
