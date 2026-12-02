@@ -1,0 +1,2757 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MyGO!!!!! 周邊收集圖鑑 (MyGO!!!!! Merch Catalog)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans TC', 'Noto Sans JP', sans-serif;
+      background-color: #f3f8fb;
+      color: #0f172a;
+    }
+
+    /* 隱藏橫向捲軸但保留滑動功能 */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* 卡片與視覺外框互動動畫 */
+    .merch-visual {
+      transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.25s ease, opacity 0.25s ease, box-shadow 0.25s ease;
+    }
+    .merch-card:hover .merch-visual {
+      transform: translateY(-2px) scale(1.02);
+    }
+
+    /* 未登入一般公開圖鑑模式：全部全彩呈現 */
+    .mode-public .merch-visual {
+      filter: none;
+      opacity: 1;
+    }
+
+    /* 已登入個人模式：未擁有為灰階半透明，已擁有與已預購為全彩 */
+    .mode-personal .status-missing .merch-visual {
+      filter: grayscale(88%) brightness(0.95);
+      opacity: 0.56;
+    }
+    .mode-personal .status-missing:hover .merch-visual {
+      filter: grayscale(35%) brightness(1);
+      opacity: 0.88;
+    }
+    .mode-personal .status-owned .merch-visual,
+    .mode-personal .status-preordered .merch-visual {
+      filter: none;
+      opacity: 1;
+    }
+
+    /* 隱藏閃徽 / 限定特典微光質感 */
+    .holo-glint {
+      background: linear-gradient(125deg, rgba(255,255,255,0) 25%, rgba(255,255,255,0.5) 48%, rgba(119,187,221,0.28) 54%, rgba(255,255,255,0) 75%);
+      background-size: 220% 220%;
+      animation: holoShimmer 4.5s ease-in-out infinite;
+    }
+    @keyframes holoShimmer {
+      0%, 100% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+    }
+  </style>
+</head>
+<body class="min-h-screen pb-14">
+
+  <!-- 頂部固定導覽列 -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200/85 shadow-2xs">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+        <!-- 左側：品牌標題與三語切換 -->
+        <div class="flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-[#3388BB] to-[#2A9D8F] flex items-center justify-center text-white shadow-sm shrink-0">
+              <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="9" />
+                <polygon points="12 5.5 14.3 10.6 19.5 12 14.3 13.4 12 18.5 9.7 13.4 4.5 12 9.7 10.6" fill="currentColor" stroke="none" />
+              </svg>
+            </div>
+            <div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <h1 id="ui-app-title" class="text-base sm:text-xl font-bold tracking-tight text-slate-900">
+                  MyGO!!!!! 周邊收集圖鑑
+                </h1>
+                <span id="ui-mode-badge" class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-slate-100 text-slate-600">
+                  公開圖鑑模式
+                </span>
+              </div>
+              <p id="ui-subtitle" class="text-xs text-slate-500">
+                瀏覽全系列官方周邊・登入後可標記擁有狀態並儲存進度
+              </p>
+            </div>
+          </div>
+
+          <!-- 三語切換膠囊（繁中 | 日本語 | EN） -->
+          <div class="inline-flex items-center rounded-xl bg-slate-100 p-1 border border-slate-200/80 shrink-0" role="group" aria-label="Language Switcher">
+            <button type="button" data-lang="zh" class="lang-btn px-2 py-1 rounded-lg text-[11px] sm:text-xs font-semibold transition cursor-pointer bg-white text-[#3388BB] shadow-2xs">
+              繁中
+            </button>
+            <button type="button" data-lang="ja" class="lang-btn px-2 py-1 rounded-lg text-[11px] sm:text-xs font-semibold transition cursor-pointer text-slate-600 hover:text-slate-900">
+              日本語
+            </button>
+            <button type="button" data-lang="en" class="lang-btn px-2 py-1 rounded-lg text-[11px] sm:text-xs font-semibold transition cursor-pointer text-slate-600 hover:text-slate-900">
+              EN
+            </button>
+          </div>
+        </div>
+
+        <!-- 右側：個人操作工具列與帳號控制 -->
+        <div class="flex flex-wrap items-center gap-2">
+          <!-- 已登入專屬操作按鈕 -->
+          <div id="personal-toolbar" class="hidden flex-wrap items-center gap-2">
+            <button
+              id="btn-open-add"
+              type="button"
+              class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[#3388BB] hover:bg-[#28729e] active:scale-95 text-white text-xs sm:text-sm font-semibold shadow-xs transition cursor-pointer"
+            >
+              <span id="ui-btn-add">＋ 新增周邊</span>
+            </button>
+
+            <button
+              id="btn-copy-missing"
+              type="button"
+              class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs sm:text-sm font-medium transition cursor-pointer"
+            >
+              <span id="ui-btn-copy-missing">📋 複製缺收清單</span>
+            </button>
+
+            <button
+              id="btn-export-json"
+              type="button"
+              class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-medium transition cursor-pointer"
+            >
+              <span id="ui-btn-export">匯出</span>
+            </button>
+
+            <label
+              for="input-import-json"
+              class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-medium transition cursor-pointer"
+            >
+              <span id="ui-btn-import">匯入</span>
+              <input id="input-import-json" type="file" accept=".json,application/json" class="hidden" />
+            </label>
+          </div>
+
+          <!-- 帳號登入 / 已登入資訊膠囊 -->
+          <div class="flex items-center gap-2 ml-auto lg:ml-0">
+            <button
+              id="btn-open-auth"
+              type="button"
+              class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-r from-[#3388BB] to-[#2A9D8F] hover:opacity-95 active:scale-95 text-white text-xs sm:text-sm font-semibold shadow-sm transition cursor-pointer"
+            >
+              <span id="ui-btn-login">登入 / 註冊</span>
+            </button>
+
+            <div id="user-profile-pill" class="hidden items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1">
+              <div id="user-avatar" class="w-6 h-6 rounded-full bg-[#3388BB] text-white text-xs font-bold flex items-center justify-center overflow-hidden shrink-0">
+                M
+              </div>
+              <div class="flex flex-col">
+                <span id="user-display-name" class="text-xs font-semibold text-slate-800 max-w-[115px] truncate">Collector</span>
+                <span id="ui-sync-status" class="text-[10px] text-emerald-600 font-medium">
+                  ☁️ 已儲存進度
+                </span>
+              </div>
+              <button
+                id="btn-logout"
+                type="button"
+                class="ml-1 px-2 py-1 rounded-lg text-[11px] font-medium text-slate-500 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer"
+              >
+                登出
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 未登入提示橫幅 -->
+      <div id="guest-banner" class="mt-3 pt-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-[#EAF6FC]/80 rounded-xl px-3.5 py-2.5 border border-[#3388BB]/20">
+        <div class="flex items-center gap-2 text-xs sm:text-sm text-slate-700">
+          <span class="text-base">🧭</span>
+          <span id="ui-guest-banner">目前為<strong>一般圖鑑瀏覽模式</strong>（全彩參考展示）— 登入帳號即可記錄已擁有、已預購與缺收狀態。</span>
+        </div>
+        <button
+          id="btn-banner-login"
+          type="button"
+          class="self-start sm:self-auto shrink-0 px-3 py-1 rounded-lg bg-[#3388BB] hover:bg-[#28729e] text-white text-xs font-semibold transition cursor-pointer"
+        >
+          立即登入紀錄 →
+        </button>
+      </div>
+
+      <!-- 已登入個人收集進度儀表板 -->
+      <div id="personal-progress-bar" class="hidden mt-3.5 pt-3 border-t border-slate-100 grid grid-cols-1 md:grid-cols-12 gap-3 items-center">
+        <div class="md:col-span-6 flex flex-wrap items-center gap-3 sm:gap-4 text-xs sm:text-sm">
+          <div class="font-medium text-slate-700">
+            <span id="ui-progress-label">總收集進度：</span>
+            <span id="ui-stat-summary" class="font-bold text-slate-900">已收 0 / 0 件・0.0%</span>
+          </div>
+          <div class="flex items-center gap-3 text-xs">
+            <span class="inline-flex items-center gap-1 text-emerald-700 font-medium">
+              <span class="w-2 h-2 rounded-full bg-emerald-500"></span><span id="ui-stat-owned-label">已擁有</span> <strong id="stat-owned">0</strong>
+            </span>
+            <span class="inline-flex items-center gap-1 text-amber-700 font-medium">
+              <span class="w-2 h-2 rounded-full bg-amber-400"></span><span id="ui-stat-preordered-label">已預購</span> <strong id="stat-preordered">0</strong>
+            </span>
+            <span class="inline-flex items-center gap-1 text-rose-600 font-medium">
+              <span class="w-2 h-2 rounded-full bg-slate-300"></span><span id="ui-stat-missing-label">未擁有</span> <strong id="stat-missing">0</strong>
+            </span>
+          </div>
+        </div>
+
+        <div class="md:col-span-6 flex items-center gap-3">
+          <div class="flex-1 h-2.5 bg-slate-100 rounded-full overflow-hidden flex border border-slate-200/70">
+            <div id="bar-owned" class="bg-gradient-to-r from-[#3388BB] to-[#2A9D8F] h-full transition-all duration-300" style="width: 0%"></div>
+            <div id="bar-preordered" class="bg-amber-400 h-full transition-all duration-300" style="width: 0%"></div>
+          </div>
+          <span id="stat-percent" class="text-xs sm:text-sm font-bold text-[#3388BB] min-w-[48px] text-right">0.0%</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 官方網站與周邊傳送門捷徑列 -->
+    <div class="bg-[#EAF6FC]/65 border-t border-[#3388BB]/15">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-1.5 flex items-center gap-2 overflow-x-auto no-scrollbar">
+        <span class="shrink-0 text-[11px] font-bold text-[#3388BB] flex items-center gap-1 pr-1">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+            <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+          </svg>
+          <span id="ui-official-portal">官方傳送門：</span>
+        </span>
+        <div id="header-official-links" class="flex items-center gap-1.5 shrink-0"></div>
+      </div>
+    </div>
+
+    <!-- 周邊品類水平分頁標籤 -->
+    <div class="bg-slate-50/90 border-t border-slate-200/70">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div id="category-tabs" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-2"></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- 主內容區 -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-5">
+    <!-- 篩選控制列 -->
+    <section class="bg-white rounded-2xl border border-slate-200/90 p-4 shadow-xs mb-6 space-y-3.5">
+      <!-- 成員篩選 -->
+      <div class="flex flex-wrap items-center gap-2">
+        <span id="ui-member-filter-label" class="text-xs font-semibold text-slate-500 mr-1">成員篩選：</span>
+        <div id="member-filter-group" class="flex flex-wrap items-center gap-1.5"></div>
+      </div>
+
+      <!-- 狀態篩選（已登入顯示）+ 系列下拉 + 搜尋框 + 檢視模式 -->
+      <div class="pt-3 border-t border-slate-100 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <!-- 已登入專屬狀態膠囊 -->
+        <div id="status-filter-wrapper" class="hidden flex-wrap items-center gap-1.5">
+          <button id="pill-status-all" data-status="all" type="button" class="status-pill px-3 py-1.5 rounded-full text-xs sm:text-sm font-medium transition cursor-pointer bg-[#3388BB] text-white">
+            全部狀態
+          </button>
+          <button id="pill-status-missing" data-status="missing" type="button" class="status-pill px-3 py-1.5 rounded-full text-xs sm:text-sm font-medium transition cursor-pointer bg-slate-100 text-slate-700 hover:bg-slate-200">
+            只看未擁有 (缺收)
+          </button>
+          <button id="pill-status-owned" data-status="owned" type="button" class="status-pill px-3 py-1.5 rounded-full text-xs sm:text-sm font-medium transition cursor-pointer bg-slate-100 text-slate-700 hover:bg-slate-200">
+            已擁有
+          </button>
+          <button id="pill-status-preordered" data-status="preordered" type="button" class="status-pill px-3 py-1.5 rounded-full text-xs sm:text-sm font-medium transition cursor-pointer bg-slate-100 text-slate-700 hover:bg-slate-200">
+            已預購
+          </button>
+        </div>
+
+        <!-- 未登入提示文字 -->
+        <div id="public-filter-hint" class="text-xs text-slate-500 flex items-center gap-1.5">
+          <span id="ui-public-hint">💡 點擊任一周邊卡片可查看發售細節與前往官方商品頁</span>
+        </div>
+
+        <!-- 系列選單、搜尋框與檢視切換 -->
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 lg:ml-auto">
+          <select
+            id="filter-series"
+            class="rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs sm:text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#3388BB] focus:bg-white max-w-full sm:max-w-[240px]"
+          >
+            <option value="all">全部系列／活動</option>
+          </select>
+
+          <div class="relative flex-1 sm:w-56">
+            <input
+              id="filter-search"
+              type="text"
+              placeholder="搜尋系列、款式或關鍵字..."
+              class="w-full rounded-xl border border-slate-200 bg-slate-50 pl-3 pr-8 py-1.5 text-xs sm:text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#3388BB] focus:bg-white"
+            />
+            <span class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs">🔍</span>
+          </div>
+
+          <div class="inline-flex rounded-xl bg-slate-100 p-1 self-start sm:self-auto shrink-0">
+            <button id="view-grouped" type="button" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-white text-slate-900 shadow-xs transition cursor-pointer">
+              依系列分組
+            </button>
+            <button id="view-flat" type="button" class="px-2.5 py-1 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 transition cursor-pointer">
+              全部網格
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 圖鑑網格展示區（0ms 立即渲染，不等待驗證阻塞） -->
+    <div id="catalog-container" class="space-y-6 mode-public"></div>
+
+    <!-- 空狀態提示 -->
+    <div id="empty-state" class="hidden bg-white rounded-2xl border border-slate-200 p-12 text-center">
+      <div class="text-4xl mb-3">🧭</div>
+      <h3 id="ui-empty-title" class="text-base font-bold text-slate-800">找不到符合條件的 MyGO!!!!! 周邊</h3>
+      <p id="ui-empty-subtitle" class="text-sm text-slate-500 mt-1">可以試著切換其他品類、成員或系列篩選條件。</p>
+      <button id="btn-clear-filters" type="button" class="mt-4 px-4 py-2 rounded-xl bg-[#3388BB]/10 text-[#3388BB] text-sm font-semibold hover:bg-[#3388BB]/20 transition cursor-pointer">
+        清除所有篩選條件
+      </button>
+    </div>
+  </main>
+
+  <!-- 頁尾官方傳送門與版權聲明 -->
+  <footer class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-12 pt-6 border-t border-slate-200/80">
+    <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+      <div>
+        <div class="flex items-center gap-2 text-sm font-bold text-slate-800">
+          <span class="w-2 h-2 rounded-full bg-[#3388BB]"></span>
+          <span id="ui-footer-brand">BanG Dream! It's MyGO!!!!! 官方資源與周邊傳送門</span>
+        </div>
+        <p id="ui-footer-disclaimer" class="text-xs text-slate-400 mt-1">
+          本工具為粉絲向個人周邊收集整理圖鑑，角色與商品版權均歸屬 ©BanG Dream! Project / Bushiroad Inc. 所有。
+        </p>
+      </div>
+      <div id="footer-official-links" class="flex flex-wrap items-center gap-2"></div>
+    </div>
+  </footer>
+
+  <!-- 1. 登入 / 註冊彈窗 -->
+  <div id="auth-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-xl w-full max-w-md overflow-hidden">
+      <div class="flex items-center justify-between px-6 py-4 border-b border-slate-100 bg-gradient-to-r from-[#3388BB]/10 to-[#2A9D8F]/10">
+        <div class="flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-[#3388BB]"></span>
+          <h2 id="ui-auth-title" class="text-base font-bold text-slate-900">登入個人 MyGO!!!!! 圖鑑</h2>
+        </div>
+        <button id="btn-close-auth" type="button" class="w-8 h-8 rounded-full hover:bg-white/80 flex items-center justify-center text-slate-500 cursor-pointer">
+          ✕
+        </button>
+      </div>
+
+      <div class="p-6 space-y-4">
+        <p id="ui-auth-desc" class="text-xs text-slate-500 leading-relaxed">
+          登入後即可開啟<strong>個人收集追蹤功能</strong>，標記已擁有、已預購與缺收品項，並自動儲存您的收集進度。
+        </p>
+
+        <!-- 快速本機帳號體驗登入（無需外部設定即可立即使用） -->
+        <button
+          id="btn-quick-demo-login"
+          type="button"
+          class="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#3388BB] to-[#2A9D8F] hover:opacity-95 active:scale-[0.99] text-white text-sm font-semibold shadow-xs transition cursor-pointer"
+        >
+          <span>⚡</span>
+          <span id="ui-quick-login-btn">快速登入（本機即時存檔）</span>
+        </button>
+
+        <div class="relative flex items-center py-0.5">
+          <div class="flex-grow border-t border-slate-200"></div>
+          <span id="ui-cloud-auth-divider" class="shrink mx-3 text-[11px] text-slate-400">或使用雲端帳號跨裝置同步</span>
+          <div class="flex-grow border-t border-slate-200"></div>
+        </div>
+
+        <!-- Google 一鍵登入 -->
+        <button
+          id="btn-google-login"
+          type="button"
+          class="w-full flex items-center justify-center gap-2.5 px-4 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 active:scale-[0.99] text-slate-800 text-sm font-semibold shadow-2xs transition cursor-pointer"
+        >
+          <svg class="w-4 h-4" viewBox="0 0 24 24">
+            <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/>
+            <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"/>
+            <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"/>
+            <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"/>
+          </svg>
+          <span id="ui-google-login">使用 Google 帳號繼續</span>
+        </button>
+
+        <!-- 登入 / 註冊分頁切換 -->
+        <div class="grid grid-cols-2 rounded-xl bg-slate-100 p-1 text-xs font-semibold">
+          <button type="button" id="tab-auth-login" class="py-1.5 rounded-lg bg-white text-slate-900 shadow-2xs transition cursor-pointer">
+            Email 登入
+          </button>
+          <button type="button" id="tab-auth-register" class="py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition cursor-pointer">
+            註冊新帳號
+          </button>
+        </div>
+
+        <form id="email-auth-form" class="space-y-3">
+          <div>
+            <label id="ui-label-email" class="block text-xs font-semibold text-slate-700 mb-1">電子信箱 (Email)</label>
+            <input
+              id="auth-email"
+              type="email"
+              required
+              placeholder="you@example.com"
+              class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#3388BB]"
+            />
+          </div>
+
+          <div>
+            <label id="ui-label-password" class="block text-xs font-semibold text-slate-700 mb-1">密碼（至少 6 個字元）</label>
+            <input
+              id="auth-password"
+              type="password"
+              required
+              minlength="6"
+              placeholder="••••••••"
+              class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#3388BB]"
+            />
+          </div>
+
+          <div id="auth-error-box" class="hidden rounded-xl bg-rose-50 border border-rose-200 px-3 py-2 text-xs text-rose-700"></div>
+
+          <button
+            id="btn-email-submit"
+            type="submit"
+            class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold shadow-xs transition cursor-pointer"
+          >
+            登入並同步圖鑑
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. 周邊詳情檢視彈窗 -->
+  <div id="detail-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-xl w-full max-w-md overflow-hidden">
+      <div class="flex items-center justify-between px-5 py-3.5 border-b border-slate-100">
+        <span id="detail-category-badge" class="px-2.5 py-0.5 rounded-md text-xs font-semibold bg-[#3388BB]/10 text-[#3388BB]">
+          品類
+        </span>
+        <button id="btn-close-detail" type="button" class="w-8 h-8 rounded-full hover:bg-slate-100 flex items-center justify-center text-slate-500 cursor-pointer">
+          ✕
+        </button>
+      </div>
+
+      <div class="p-6 flex flex-col items-center text-center">
+        <div id="detail-visual-container" class="mb-4"></div>
+
+        <div class="inline-flex items-center gap-1.5 mb-1">
+          <span id="detail-member-dot" class="w-2.5 h-2.5 rounded-full"></span>
+          <span id="detail-member" class="text-sm font-bold text-slate-900">成員名稱</span>
+        </div>
+
+        <h3 id="detail-variant" class="text-lg font-bold text-slate-900">款式名稱</h3>
+        <p id="detail-series" class="text-xs sm:text-sm text-slate-600 mt-1">系列名稱</p>
+
+        <div class="mt-4 w-full rounded-xl bg-slate-50 border border-slate-200/80 p-3 text-left space-y-1.5 text-xs">
+          <div class="flex justify-between">
+            <span id="ui-detail-release-label" class="text-slate-500">發售年月</span>
+            <span id="detail-release" class="font-semibold text-slate-800">-</span>
+          </div>
+          <div class="flex justify-between">
+            <span id="ui-detail-category-label" class="text-slate-500">周邊品類</span>
+            <span id="detail-category" class="font-semibold text-slate-800">-</span>
+          </div>
+          <div id="detail-note-row" class="hidden flex justify-between gap-4 pt-1 border-t border-slate-200/60">
+            <span id="ui-detail-note-label" class="text-slate-500 shrink-0">備註資訊</span>
+            <span id="detail-note" class="font-medium text-slate-700 text-right">-</span>
+          </div>
+        </div>
+
+        <div class="mt-5 w-full flex flex-col gap-2">
+          <!-- 前往官方商品頁 -->
+          <a
+            id="btn-detail-official"
+            href="https://bang-dream.com/goods"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="w-full py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold shadow-xs transition inline-flex items-center justify-center gap-2"
+          >
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+              <polyline points="15 3 21 3 21 9" />
+              <line x1="10" y1="14" x2="21" y2="3" />
+            </svg>
+            <span id="ui-detail-official-btn">前往官方商品頁</span>
+          </a>
+
+          <!-- 未登入引導登入按鈕 -->
+          <button
+            id="btn-detail-login"
+            type="button"
+            class="w-full py-2.5 rounded-xl bg-gradient-to-r from-[#3388BB] to-[#2A9D8F] hover:opacity-95 text-white text-sm font-semibold shadow-xs transition cursor-pointer"
+          >
+            登入以記錄收集狀態
+          </button>
+
+          <!-- 已登入編輯按鈕 -->
+          <button
+            id="btn-detail-edit"
+            type="button"
+            class="hidden w-full py-2.5 rounded-xl bg-[#3388BB] hover:bg-[#28729e] text-white text-sm font-semibold shadow-xs transition cursor-pointer"
+          >
+            ✎ 編輯收集狀態與數量
+          </button>
+
+          <button
+            id="btn-detail-close-bottom"
+            type="button"
+            class="w-full py-2 rounded-xl border border-slate-200 text-xs font-medium text-slate-600 hover:bg-slate-50 transition cursor-pointer"
+          >
+            繼續瀏覽圖鑑
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. 個人模式：新增 / 編輯周邊彈窗 -->
+  <div id="item-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-xl w-full max-w-lg max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between px-6 py-4 border-b border-slate-100">
+        <div class="flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-[#3388BB]"></span>
+          <h2 id="ui-item-modal-title" class="text-lg font-bold text-slate-900">新增 MyGO!!!!! 周邊</h2>
+        </div>
+        <button id="btn-close-item-modal" type="button" class="w-8 h-8 rounded-full hover:bg-slate-100 flex items-center justify-center text-slate-500 cursor-pointer">
+          ✕
+        </button>
+      </div>
+
+      <form id="item-form" class="p-6 space-y-4">
+        <input type="hidden" id="field-id" />
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label id="ui-field-category" class="block text-xs font-semibold text-slate-700 mb-1">周邊品類 *</label>
+            <select id="field-category" required class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#3388BB]"></select>
+          </div>
+
+          <div>
+            <label id="ui-field-member" class="block text-xs font-semibold text-slate-700 mb-1">成員 / 角色 *</label>
+            <select id="field-member" required class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#3388BB]"></select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="sm:col-span-2">
+            <label id="ui-field-series" class="block text-xs font-semibold text-slate-700 mb-1">系列 / 活動名稱 *</label>
+            <input
+              id="field-series"
+              type="text"
+              required
+              list="series-suggestions"
+              class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#3388BB]"
+            />
+            <datalist id="series-suggestions"></datalist>
+          </div>
+
+          <div>
+            <label id="ui-field-release" class="block text-xs font-semibold text-slate-700 mb-1">發售年月</label>
+            <input
+              id="field-release"
+              type="text"
+              placeholder="2024-08"
+              class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#3388BB]"
+            />
+          </div>
+        </div>
+
+        <div>
+          <label id="ui-field-variant" class="block text-xs font-semibold text-slate-700 mb-1">品項名稱 / 款式 *</label>
+          <input
+            id="field-variant"
+            type="text"
+            required
+            class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#3388BB]"
+          />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label id="ui-field-status" class="block text-xs font-semibold text-slate-700 mb-1">收集狀態</label>
+            <select id="field-status" class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#3388BB]">
+              <option id="opt-status-missing" value="missing">未擁有 (缺收)</option>
+              <option id="opt-status-owned" value="owned">已擁有</option>
+              <option id="opt-status-preordered" value="preordered">已預購 / 運送中</option>
+            </select>
+          </div>
+
+          <div>
+            <label id="ui-field-count" class="block text-xs font-semibold text-slate-700 mb-1">持有數量</label>
+            <input
+              id="field-count"
+              type="number"
+              min="0"
+              max="999"
+              value="0"
+              class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#3388BB]"
+            />
+          </div>
+        </div>
+
+        <div>
+          <label id="ui-field-official-url" class="block text-xs font-semibold text-slate-700 mb-1">官方商品頁面網址（選填）</label>
+          <input
+            id="field-official-url"
+            type="url"
+            placeholder="https://bang-dream.com/goods/..."
+            class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#3388BB]"
+          />
+        </div>
+
+        <!-- 實物照片上傳區塊 -->
+        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <label id="ui-field-image" class="block text-xs font-semibold text-slate-700">實物圖片 / 官圖（選填）</label>
+            <button type="button" id="btn-clear-image" class="text-xs text-rose-600 hover:underline hidden cursor-pointer">
+              移除圖片（改用向量圖示）
+            </button>
+          </div>
+
+          <div class="flex items-center gap-3">
+            <div id="modal-image-preview" class="w-16 h-16 rounded-xl bg-white shrink-0 overflow-hidden flex items-center justify-center text-xs text-slate-400 border border-slate-200">
+              預設圖示
+            </div>
+            <div class="flex-1 space-y-2">
+              <input
+                id="field-image-file"
+                type="file"
+                accept="image/*"
+                class="block w-full text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-medium file:bg-[#3388BB]/15 file:text-[#3388BB] hover:file:bg-[#3388BB]/25 cursor-pointer"
+              />
+              <input
+                id="field-image-url"
+                type="text"
+                placeholder="或貼上圖片網址 (https://...)"
+                class="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-[#3388BB]"
+              />
+            </div>
+          </div>
+          <p id="ui-image-hint" class="text-[11px] text-slate-400">
+            上傳圖片會自動依原比例壓縮至 300px 以內；留空則自動顯示專屬向量圖示。
+          </p>
+        </div>
+
+        <div>
+          <label id="ui-field-note" class="block text-xs font-semibold text-slate-700 mb-1">個人備註（購入價格、交換意願、特典來源）</label>
+          <input
+            id="field-note"
+            type="text"
+            class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#3388BB]"
+          />
+        </div>
+
+        <div class="flex items-center justify-between pt-3 border-t border-slate-100">
+          <button
+            type="button"
+            id="btn-delete-item"
+            class="px-3.5 py-2 rounded-xl text-sm font-medium text-rose-600 hover:bg-rose-50 transition hidden cursor-pointer"
+          >
+            刪除此周邊
+          </button>
+
+          <div class="flex items-center gap-2 ml-auto">
+            <button
+              type="button"
+              id="btn-cancel-item-modal"
+              class="px-4 py-2 rounded-xl border border-slate-200 text-sm font-medium text-slate-600 hover:bg-slate-50 transition cursor-pointer"
+            >
+              取消
+            </button>
+            <button
+              id="btn-submit-item"
+              type="submit"
+              class="px-5 py-2 rounded-xl bg-[#3388BB] hover:bg-[#28729e] text-white text-sm font-semibold shadow-xs transition cursor-pointer"
+            >
+              儲存變更
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 輕量提示 Toast -->
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-opacity duration-200">
+    <div id="toast-message" class="px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs sm:text-sm font-medium shadow-lg"></div>
+  </div>
+
+  <script type="module">
+    // =========================================================================
+    // [部署設定區] 上傳至 GitHub Pages 時，請將你的 Firebase 設定貼入下方物件：
+    // =========================================================================
+    const USER_FIREBASE_CONFIG = {
+    apiKey: "AIzaSyCtcFOavCszHwANeEbz3fDKC4WF9YH-OjA",
+    authDomain: "mygo-catalog.firebaseapp.com",
+    projectId: "mygo-catalog",
+    storageBucket: "mygo-catalog.firebasestorage.app",
+    messagingSenderId: "732608875115",
+    appId: "1:732608875115:web:1f3bfee6912e642a36ff2e",
+    measurementId: "G-X9TS4HYRZ9"
+  };
+
+    // =========================================================================
+    // 1. 多語系字典、官方傳送門、成員與品類設定
+    // =========================================================================
+    const STORAGE_KEYS = {
+      LANG: 'mygo_catalog_lang_v2',
+      DEMO_USER: 'mygo_catalog_demo_user_v2',
+      DEMO_ITEMS: 'mygo_catalog_demo_items_v2'
+    };
+
+    let currentLang = localStorage.getItem(STORAGE_KEYS.LANG) || 'zh';
+    if (!['zh', 'ja', 'en'].includes(currentLang)) currentLang = 'zh';
+
+    const I18N = {
+      zh: {
+        pageTitle: 'MyGO!!!!! 周邊收集圖鑑 (MyGO!!!!! Merch Catalog)',
+        appTitle: 'MyGO!!!!! 周邊收集圖鑑',
+        modePublic: '公開圖鑑模式',
+        modePersonal: '個人收集圖鑑',
+        subtitlePublic: '瀏覽全系列官方周邊・登入後可標記擁有狀態並儲存進度',
+        subtitlePersonal: '點擊卡片切換「未擁有 → 已擁有 → 已預購」・自動儲存進度',
+        btnAdd: '＋ 新增周邊',
+        btnCopyMissing: '📋 複製缺收清單',
+        btnExport: '匯出',
+        btnImport: '匯入',
+        btnLogin: '登入 / 註冊',
+        btnLogout: '登出',
+        syncLocal: '💾 本機已存檔',
+        syncCloud: '☁️ 雲端已同步',
+        syncSaving: '⏳ 儲存中...',
+        guestBanner: '目前為<strong>一般圖鑑瀏覽模式</strong>（全彩參考展示）— 登入帳號即可記錄已擁有、已預購與缺收狀態。',
+        btnBannerLogin: '立即登入紀錄 →',
+        progressAll: '總收集進度：',
+        progressFiltered: '篩選範圍進度：',
+        summaryFormat: (o, t, p) => `已收 ${o} / ${t} 件・${p}%`,
+        statOwned: '已擁有',
+        statPreordered: '已預購',
+        statMissing: '未擁有',
+        officialPortal: '官方傳送門：',
+        memberFilterLabel: '成員篩選：',
+        allMembers: '全部成員',
+        statusAll: '全部狀態',
+        statusMissing: '只看未擁有 (缺收)',
+        statusOwned: '已擁有',
+        statusPreordered: '已預購',
+        publicHint: '💡 點擊任一周邊卡片可查看發售細節與前往官方商品頁',
+        allSeriesFormat: (n) => `全部系列／活動 (${n})`,
+        searchPlaceholder: '搜尋系列、款式或關鍵字...',
+        viewGrouped: '依系列分組',
+        viewFlat: '全部網格',
+        emptyTitle: '找不到符合條件的 MyGO!!!!! 周邊',
+        emptySubtitle: '可以試著切換其他品類、成員或系列篩選條件。',
+        clearFilters: '清除所有篩選條件',
+        flatTitleFormat: (n) => `符合條件的周邊（共 ${n} 件）`,
+        seriesProgressFormat: (o, t) => `收集進度：<span class="text-[#3388BB]">${o}</span> / ${t}`,
+        seriesCountFormat: (t) => `收錄 ${t} 款`,
+        seriesComplete: '★ 系列齊全',
+        badgeOwned: '已擁有',
+        badgePreordered: '已預購 / 運送中',
+        badgeMissing: '未擁有 (缺收)',
+        badgeMissingShort: '缺',
+        badgePreorderedShort: '預',
+        editTooltip: '編輯周邊資料',
+        detailTooltip: '查看周邊詳情與官方連結',
+        toggleTooltip: '點擊切換收集狀態',
+        footerBrand: "BanG Dream! It's MyGO!!!!! 官方資源與周邊傳送門",
+        footerDisclaimer: '本工具為粉絲向個人周邊收集整理圖鑑，角色與商品版權均歸屬 ©BanG Dream! Project / Bushiroad Inc. 所有。',
+        authTitle: '登入個人 MyGO!!!!! 圖鑑',
+        authDesc: '登入後即可開啟<strong>個人收集追蹤功能</strong>，標記已擁有、已預購與缺收品項，並自動儲存您的收集進度。',
+        quickLoginBtn: '快速登入（本機即時存檔）',
+        cloudDivider: '或使用雲端帳號跨裝置同步',
+        googleLogin: '使用 Google 帳號繼續',
+        tabLogin: 'Email 登入',
+        tabRegister: '註冊新帳號',
+        labelEmail: '電子信箱 (Email)',
+        labelPassword: '密碼（至少 6 個字元）',
+        submitLogin: '登入並同步圖鑑',
+        submitRegister: '建立帳號並初始化圖鑑',
+        detailRelease: '發售年月',
+        detailCategory: '周邊品類',
+        detailNote: '備註資訊',
+        detailUnlabeled: '未標註',
+        detailOfficialBtn: '前往官方商品頁',
+        detailLoginBtn: '登入以記錄收集狀態',
+        detailEditBtn: '✎ 編輯收集狀態與數量',
+        detailCloseBtn: '繼續瀏覽圖鑑',
+        modalAddTitle: '新增 MyGO!!!!! 周邊',
+        modalEditTitle: '編輯周邊資料',
+        fieldCategory: '周邊品類 *',
+        fieldMember: '成員 / 角色 *',
+        fieldSeries: '系列 / 活動名稱 *',
+        fieldSeriesPlaceholder: '例如：MyGO!!!!! 3rd LIVE「声を抱えて生きる」',
+        fieldRelease: '發售年月',
+        fieldVariant: '品項名稱 / 款式 *',
+        fieldVariantPlaceholder: '例如：常駐款、隱藏閃徽、制服立牌',
+        fieldStatus: '收集狀態',
+        optMissing: '未擁有 (缺收)',
+        optOwned: '已擁有',
+        optPreordered: '已預購 / 運送中',
+        fieldCount: '持有數量',
+        fieldOfficialUrl: '官方商品頁面網址（選填）',
+        fieldImage: '實物圖片 / 官圖（選填）',
+        btnClearImage: '移除圖片（改用向量圖示）',
+        defaultIconText: '預設圖示',
+        imageHint: '上傳圖片會自動依原比例壓縮至 300px 以內；留空則自動顯示專屬向量圖示。',
+        fieldNote: '個人備註（購入價格、交換意願、特典來源）',
+        fieldNotePlaceholder: '選填備註...',
+        btnDelete: '刪除此周邊',
+        btnCancel: '取消',
+        btnSave: '儲存變更',
+        toastOwned: (c, v) => `已擁有：${c}（${v}）`,
+        toastPreordered: (c, v) => `已預購：${c}（${v}）`,
+        toastMissing: (c, v) => `未擁有：${c}（${v}）`,
+        toastNoMissing: '目前篩選條件下沒有缺收的周邊！',
+        toastCopiedMissing: (n) => `已複製 ${n} 件缺收周邊清單至剪貼簿！`,
+        missingHeader: '【MyGO!!!!! 周邊缺收清單】',
+        missingJoin: '：',
+        missingSep: '、'
+      },
+      ja: {
+        pageTitle: 'MyGO!!!!! グッズコレクション図鑑 (MyGO!!!!! Merch Catalog)',
+        appTitle: 'MyGO!!!!! グッズコレクション図鑑',
+        modePublic: '公開カタログモード',
+        modePersonal: 'マイ図鑑モード',
+        subtitlePublic: '公式グッズ一覧を閲覧・ログインすると所持管理＆進捗保存が可能',
+        subtitlePersonal: 'カードをクリックして「未所持 → 所持済 → 予約済」を切替・自動保存',
+        btnAdd: '＋ グッズ追加',
+        btnCopyMissing: '📋 未所持リストコピー',
+        btnExport: '書き出し',
+        btnImport: '読み込み',
+        btnLogin: 'ログイン / 新規登録',
+        btnLogout: 'ログアウト',
+        syncLocal: '💾 ローカル保存済',
+        syncCloud: '☁️ クラウド同期済',
+        syncSaving: '⏳ 保存中...',
+        guestBanner: '現在は<strong>一般カタログ閲覧モード</strong>（フルカラー表示）です — ログインすると所持・予約・未所持を記録できます。',
+        btnBannerLogin: 'ログインして記録する →',
+        progressAll: '総コンプ進捗：',
+        progressFiltered: '絞り込み進捗：',
+        summaryFormat: (o, t, p) => `所持 ${o} / ${t} 種・${p}%`,
+        statOwned: '所持済',
+        statPreordered: '予約済',
+        statMissing: '未所持',
+        officialPortal: '公式リンク：',
+        memberFilterLabel: 'メンバー：',
+        allMembers: '全員',
+        statusAll: 'すべて',
+        statusMissing: '未所持のみ（募集用）',
+        statusOwned: '所持済',
+        statusPreordered: '予約済',
+        publicHint: '💡 カードをクリックすると発売詳細と公式商品ページを確認できます',
+        allSeriesFormat: (n) => `すべてのシリーズ (${n})`,
+        searchPlaceholder: 'シリーズ・商品名・キーワード検索...',
+        viewGrouped: 'シリーズ別表示',
+        viewFlat: '一覧グリッド',
+        emptyTitle: '条件に一致する MyGO!!!!! グッズが見つかりません',
+        emptySubtitle: 'カテゴリー・メンバー・シリーズの絞り込み条件を変更してみてください。',
+        clearFilters: 'フィルターをすべて解除',
+        flatTitleFormat: (n) => `該当グッズ一覧（全 ${n} 種）`,
+        seriesProgressFormat: (o, t) => `コンプ率：<span class="text-[#3388BB]">${o}</span> / ${t}`,
+        seriesCountFormat: (t) => `全 ${t} 種`,
+        seriesComplete: '★ コンプリート',
+        badgeOwned: '所持済',
+        badgePreordered: '予約済・発送待ち',
+        badgeMissing: '未所持',
+        badgeMissingShort: '未',
+        badgePreorderedShort: '予',
+        editTooltip: 'グッズ情報を編集',
+        detailTooltip: '詳細・公式ページを表示',
+        toggleTooltip: 'クリックで所持ステータス切替',
+        footerBrand: "BanG Dream! It's MyGO!!!!! 公式ポータル・グッズリンク",
+        footerDisclaimer: '本サイトはファンによる個人コレクション整理用ツールです。著作権は ©BanG Dream! Project / Bushiroad Inc. に帰属します。',
+        authTitle: 'マイ MyGO!!!!! 図鑑にログイン',
+        authDesc: 'ログインすると<strong>個人コレクション管理機能</strong>が有効になり、所持・予約・未所持データを自動保存できます。',
+        quickLoginBtn: 'クイックログイン（ブラウザ即時保存）',
+        cloudDivider: 'またはクラウドアカウントで同期',
+        googleLogin: 'Google アカウントで続行',
+        tabLogin: 'Email ログイン',
+        tabRegister: '新規登録',
+        labelEmail: 'メールアドレス (Email)',
+        labelPassword: 'パスワード（6文字以上）',
+        submitLogin: 'ログインして同期する',
+        submitRegister: 'アカウント作成して始める',
+        detailRelease: '発売年月',
+        detailCategory: 'カテゴリー',
+        detailNote: 'メモ・備考',
+        detailUnlabeled: '未記載',
+        detailOfficialBtn: '公式商品ページを見る',
+        detailLoginBtn: 'ログインして所持状況を記録',
+        detailEditBtn: '✎ 所持ステータス・数量を編集',
+        detailCloseBtn: '図鑑に戻る',
+        modalAddTitle: 'MyGO!!!!! グッズを追加',
+        modalEditTitle: 'グッズ情報を編集',
+        fieldCategory: 'カテゴリー *',
+        fieldMember: 'メンバー *',
+        fieldSeries: 'シリーズ / イベント名 *',
+        fieldSeriesPlaceholder: '例：MyGO!!!!! 3rd LIVE「声を抱えて生きる」',
+        fieldRelease: '発売年月',
+        fieldVariant: '商品名 / バリエーション *',
+        fieldVariantPlaceholder: '例：通常ver.、ホログラム缶バッジ、制服アクスタ',
+        fieldStatus: '所持ステータス',
+        optMissing: '未所持',
+        optOwned: '所持済',
+        optPreordered: '予約済 / 発送待ち',
+        fieldCount: '所持数',
+        fieldOfficialUrl: '公式商品ページURL（任意）',
+        fieldImage: '実物写真 / 公式画像（任意）',
+        btnClearImage: '画像を削除（アイコン表示に戻す）',
+        defaultIconText: '標準アイコン',
+        imageHint: 'アップロード画像は自動で300px以内に圧縮されます。',
+        fieldNote: '個人メモ（購入価格・交換条件・特典情報など）',
+        fieldNotePlaceholder: '任意メモ...',
+        btnDelete: 'このグッズを削除',
+        btnCancel: 'キャンセル',
+        btnSave: '変更を保存',
+        toastOwned: (c, v) => `所持済：${c}（${v}）`,
+        toastPreordered: (c, v) => `予約済：${c}（${v}）`,
+        toastMissing: (c, v) => `未所持：${c}（${v}）`,
+        toastNoMissing: '現在の条件に未所持のグッズはありません！',
+        toastCopiedMissing: (n) => `未所持グッズ ${n} 点のリストをコピーしました！`,
+        missingHeader: '【交換・買取希望】MyGO!!!!! 未所持グッズ一覧',
+        missingJoin: '：',
+        missingSep: '、'
+      },
+      en: {
+        pageTitle: 'MyGO!!!!! Merch & Badge Catalog',
+        appTitle: 'MyGO!!!!! Merch Catalog',
+        modePublic: 'Public Catalog',
+        modePersonal: 'Personal Tracker',
+        subtitlePublic: 'Browse official MyGO!!!!! merch • Sign in to track owned items & save progress',
+        subtitlePersonal: 'Click cards to cycle Missing → Owned → Preordered • Auto-saved',
+        btnAdd: '+ Add Merch',
+        btnCopyMissing: '📋 Copy ISO List',
+        btnExport: 'Export',
+        btnImport: 'Import',
+        btnLogin: 'Sign In / Sign Up',
+        btnLogout: 'Sign Out',
+        syncLocal: '💾 Saved Locally',
+        syncCloud: '☁️ Cloud Synced',
+        syncSaving: '⏳ Saving...',
+        guestBanner: 'You are in <strong>Public Reference Mode</strong> (full color) — Sign in to track Owned, Preordered, and Missing items.',
+        btnBannerLogin: 'Sign In to Track →',
+        progressAll: 'Total Progress:',
+        progressFiltered: 'Filtered Progress:',
+        summaryFormat: (o, t, p) => `${o} / ${t} Collected • ${p}%`,
+        statOwned: 'Owned',
+        statPreordered: 'Preordered',
+        statMissing: 'Missing',
+        officialPortal: 'Official Links:',
+        memberFilterLabel: 'Member:',
+        allMembers: 'All Members',
+        statusAll: 'All Status',
+        statusMissing: 'Missing Only (ISO)',
+        statusOwned: 'Owned',
+        statusPreordered: 'Preordered',
+        publicHint: '💡 Click any card to view release details and official product page',
+        allSeriesFormat: (n) => `All Series / Events (${n})`,
+        searchPlaceholder: 'Search series, variant, or keyword...',
+        viewGrouped: 'Group by Series',
+        viewFlat: 'All Grid',
+        emptyTitle: 'No matching MyGO!!!!! merch found',
+        emptySubtitle: 'Try switching category, member, or series filters.',
+        clearFilters: 'Reset All Filters',
+        flatTitleFormat: (n) => `Matching Merch (${n} items)`,
+        seriesProgressFormat: (o, t) => `Collected: <span class="text-[#3388BB]">${o}</span> / ${t}`,
+        seriesCountFormat: (t) => `${t} items`,
+        seriesComplete: '★ Complete Set',
+        badgeOwned: 'Owned',
+        badgePreordered: 'Preordered / In Transit',
+        badgeMissing: 'Missing (ISO)',
+        badgeMissingShort: 'ISO',
+        badgePreorderedShort: 'PRE',
+        editTooltip: 'Edit item details',
+        detailTooltip: 'View details & official link',
+        toggleTooltip: 'Click to toggle collection status',
+        footerBrand: "BanG Dream! It's MyGO!!!!! Official Portal & Merch Links",
+        footerDisclaimer: 'Fan-made personal collection tracker. All characters and merchandise ©BanG Dream! Project / Bushiroad Inc.',
+        authTitle: 'Sign In to MyGO!!!!! Catalog',
+        authDesc: 'Sign in to unlock <strong>personal collection tracking</strong>, mark Owned/Preordered/Missing items, and save your progress.',
+        quickLoginBtn: 'Quick Sign In (Instant Browser Save)',
+        cloudDivider: 'or use Cloud Account for multi-device sync',
+        googleLogin: 'Continue with Google',
+        tabLogin: 'Email Sign In',
+        tabRegister: 'Create Account',
+        labelEmail: 'Email Address',
+        labelPassword: 'Password (min. 6 characters)',
+        submitLogin: 'Sign In & Sync',
+        submitRegister: 'Create Account & Initialize',
+        detailRelease: 'Release Date',
+        detailCategory: 'Category',
+        detailNote: 'Notes',
+        detailUnlabeled: 'N/A',
+        detailOfficialBtn: 'Open Official Product Page',
+        detailLoginBtn: 'Sign In to Track Status',
+        detailEditBtn: '✎ Edit Status & Count',
+        detailCloseBtn: 'Back to Catalog',
+        modalAddTitle: 'Add MyGO!!!!! Merch',
+        modalEditTitle: 'Edit Merch Item',
+        fieldCategory: 'Category *',
+        fieldMember: 'Member / Character *',
+        fieldSeries: 'Series / Event Name *',
+        fieldSeriesPlaceholder: 'e.g., MyGO!!!!! 3rd LIVE "Koe wo Kakaete Ikiru"',
+        fieldRelease: 'Release Date',
+        fieldVariant: 'Item Name / Variant *',
+        fieldVariantPlaceholder: 'e.g., Regular Ver., Holo Can Badge, Uniform Stand',
+        fieldStatus: 'Collection Status',
+        optMissing: 'Missing (ISO)',
+        optOwned: 'Owned',
+        optPreordered: 'Preordered / In Transit',
+        fieldCount: 'Owned Quantity',
+        fieldOfficialUrl: 'Official Product URL (Optional)',
+        fieldImage: 'Photo / Official Image (Optional)',
+        btnClearImage: 'Remove Image (Use Vector Icon)',
+        defaultIconText: 'Default Icon',
+        imageHint: 'Uploaded images are auto-compressed to 300px; leave empty for custom vector icon.',
+        fieldNote: 'Personal Notes (Price, trade status, bonus info)',
+        fieldNotePlaceholder: 'Optional notes...',
+        btnDelete: 'Delete Item',
+        btnCancel: 'Cancel',
+        btnSave: 'Save Changes',
+        toastOwned: (c, v) => `Owned: ${c} (${v})`,
+        toastPreordered: (c, v) => `Preordered: ${c} (${v})`,
+        toastMissing: (c, v) => `Missing: ${c} (${v})`,
+        toastNoMissing: 'No missing items under current filters!',
+        toastCopiedMissing: (n) => `Copied ${n} missing items to clipboard!`,
+        missingHeader: '【MyGO!!!!! Merch ISO / Wishlist】',
+        missingJoin: ': ',
+        missingSep: ', '
+      }
+    };
+
+    const tr = () => I18N[currentLang] || I18N.zh;
+
+    const OFFICIAL_LINKS = [
+      {
+        id: 'bangdream',
+        url: 'https://bang-dream.com/',
+        label: { zh: 'BanG Dream! 官網', ja: 'バンドリ！公式サイト', en: 'BanG Dream! Official' },
+        icon: `<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 6l1.8 4.2L18 12l-4.2 1.8L12 18l-1.8-4.2L6 12l4.2-1.8z"/></svg>`
+      },
+      {
+        id: 'mygo',
+        url: 'https://bang-dream.com/mygo',
+        label: { zh: 'MyGO!!!!! 專頁', ja: 'MyGO!!!!! 公式ページ', en: 'MyGO!!!!! Portal' },
+        icon: `<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15 9 22 12 15 15 12 22 9 15 2 12 9 9"/></svg>`
+      },
+      {
+        id: 'goods',
+        url: 'https://bang-dream.com/goods',
+        label: { zh: '公式グッズ', ja: '公式グッズ一覧', en: 'Official Goods' },
+        icon: `<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>`
+      },
+      {
+        id: 'discography',
+        url: 'https://bang-dream.com/discographies',
+        label: { zh: 'ディスコグラフィ', ja: 'ディスコグラフィ', en: 'Discography' },
+        icon: `<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/></svg>`
+      },
+      {
+        id: 'bushiroad',
+        url: 'https://bushiroad-store.com/',
+        label: { zh: 'Bushiroad Store', ja: 'ブシロード オンライン', en: 'Bushiroad Store' },
+        icon: `<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>`
+      },
+      {
+        id: 'x',
+        url: 'https://x.com/bang_dream_mygo',
+        label: { zh: '公式 X', ja: '公式 X', en: 'Official X' },
+        icon: `<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>`
+      },
+      {
+        id: 'youtube',
+        url: 'https://www.youtube.com/@bang_dream_mygo',
+        label: { zh: '公式 YouTube', ja: '公式 YouTube', en: 'Official YouTube' },
+        icon: `<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>`
+      }
+    ];
+
+    const MEMBERS = [
+      { id: 'tomori', labels: { zh: '高松燈', ja: '高松 燈', en: 'Tomori Takamatsu' }, en: 'TOMORI', color: '#77BBDD', dark: '#2E7DA6', light: '#EAF6FC' },
+      { id: 'anon', labels: { zh: '千早愛音', ja: '千早 愛音', en: 'Anon Chihaya' }, en: 'ANON', color: '#FF8899', dark: '#C94A5E', light: '#FFF0F3' },
+      { id: 'rana', labels: { zh: '要樂奈', ja: '要 楽奈', en: 'Rana Kaname' }, en: 'RANA', color: '#77DD77', dark: '#2F8F3D', light: '#EDFAEE' },
+      { id: 'soyo', labels: { zh: '長崎爽世', ja: '長崎 そよ', en: 'Soyo Nagasaki' }, en: 'SOYO', color: '#FFDD88', dark: '#B8861B', light: '#FFF9E8' },
+      { id: 'taki', labels: { zh: '椎名立希', ja: '椎名 立希', en: 'Taki Shiina' }, en: 'TAKI', color: '#7777AA', dark: '#48487A', light: '#F0F0F8' },
+      { id: 'group', labels: { zh: '全員/團體', ja: '集合・全体', en: 'Group / All' }, en: 'MyGO!!!!!', color: '#3388BB', dark: '#1F5E85', light: '#E8F3FA' }
+    ];
+    const MEMBER_MAP = Object.fromEntries(MEMBERS.map(m => [m.id, m]));
+
+    const CATEGORIES = [
+      { id: 'all', labels: { zh: '全部周邊', ja: 'すべて', en: 'All Merch' }, shapeClass: 'rounded-xl aspect-square', frameWidth: 'w-24 sm:w-28' },
+      { id: 'badge', labels: { zh: '徽章', ja: '缶バッジ', en: 'Can Badge' }, shapeClass: 'rounded-full aspect-square', frameWidth: 'w-24 h-24 sm:w-28 sm:h-28' },
+      { id: 'stand', labels: { zh: '壓克力立牌', ja: 'アクリルスタンド', en: 'Acrylic Stand' }, shapeClass: 'rounded-xl aspect-[3/4]', frameWidth: 'w-22 sm:w-26' },
+      { id: 'plush', labels: { zh: '娃娃玩偶', ja: 'ぬいぐるみ', en: 'Plushie' }, shapeClass: 'rounded-2xl aspect-square', frameWidth: 'w-24 sm:w-28' },
+      { id: 'card', labels: { zh: '小卡色紙', ja: 'カード・色紙', en: 'Card & Shikishi' }, shapeClass: 'rounded-lg aspect-[3/4]', frameWidth: 'w-22 sm:w-26' },
+      { id: 'keychain', labels: { zh: '吊飾鑰匙圈', ja: 'キーホルダー', en: 'Keychain' }, shapeClass: 'rounded-xl aspect-square', frameWidth: 'w-24 sm:w-28' },
+      { id: 'tapestry', labels: { zh: '掛軸資料夾', ja: 'タペストリー・ファイル', en: 'Tapestry & File' }, shapeClass: 'rounded-lg aspect-[3/4]', frameWidth: 'w-22 sm:w-26' },
+      { id: 'disc', labels: { zh: 'CD・BD', ja: 'CD・BD', en: 'CD & BD' }, shapeClass: 'rounded-lg aspect-square', frameWidth: 'w-24 sm:w-28' },
+      { id: 'other', labels: { zh: '其他', ja: 'その他', en: 'Other' }, shapeClass: 'rounded-xl aspect-square', frameWidth: 'w-24 sm:w-28' }
+    ];
+    const CATEGORY_MAP = Object.fromEntries(CATEGORIES.map(c => [c.id, c]));
+
+    // =========================================================================
+    // 2. 18 項精選 MyGO!!!!! 官方代表性周邊資料庫
+    // =========================================================================
+    const MASTER_ITEMS = [
+      {
+        id: 'mygo-1st-badge-tomori',
+        category: 'badge',
+        member: 'tomori',
+        series: 'MyGO!!!!! 1st LIVE「僕たちはここで叫ぶ」',
+        series_i18n: { zh: 'MyGO!!!!! 1st LIVE「僕たちはここで叫ぶ」', ja: 'MyGO!!!!! 1st LIVE「僕たちはここで叫ぶ」', en: 'MyGO!!!!! 1st LIVE "Bokutachi wa Koko de Sakebu"' },
+        releaseDate: '2023-07',
+        variant: '常駐款圓形徽章',
+        variant_i18n: { zh: '常駐款圓形徽章', ja: 'トレーディング缶バッジ（ノーマル）', en: 'Trading Can Badge (Regular)' },
+        officialUrl: 'https://bang-dream.com/events/mygo_1st',
+        status: 'missing',
+        count: 0,
+        image: '',
+        note: ''
+      },
+      {
+        id: 'mygo-1st-badge-rana',
+        category: 'badge',
+        member: 'rana',
+        series: 'MyGO!!!!! 1st LIVE「僕たちはここで叫ぶ」',
+        series_i18n: { zh: 'MyGO!!!!! 1st LIVE「僕たちはここで叫ぶ」', ja: 'MyGO!!!!! 1st LIVE「僕たちはここで叫ぶ」', en: 'MyGO!!!!! 1st LIVE "Bokutachi wa Koko de Sakebu"' },
+        releaseDate: '2023-07',
+        variant: '隱藏閃徽款',
+        variant_i18n: { zh: '隱藏閃徽款', ja: 'トレーディング缶バッジ（ホログラム）', en: 'Trading Can Badge (Holo Rare)' },
+        officialUrl: 'https://bang-dream.com/events/mygo_1st',
+        status: 'missing',
+        count: 0,
+        image: '',
+        note: ''
+      },
+      {
+        id: 'mygo-2nd-badge-anon',
+        category: 'badge',
+        member: 'anon',
+        series: 'MyGO!!!!! 2nd LIVE「そのままの私たちで」',
+        series_i18n: { zh: 'MyGO!!!!! 2nd LIVE「そのままの私たちで」', ja: 'MyGO!!!!! 2nd LIVE「そのままの私たちで」', en: 'MyGO!!!!! 2nd LIVE "Sono Mama no Watashitachi de"' },
+        releaseDate: '2023-10',
+        variant: '演出服徽章（常駐款）',
+        variant_i18n: { zh: '演出服徽章（常駐款）', ja: 'ライブ衣装缶バッジ（通常ver.）', en: 'Live Costume Can Badge (Regular)' },
+        officialUrl: 'https://bang-dream.com/events/mygo_2nd',
+        status: 'missing',
+        count: 0,
+        image: '',
+        note: ''
+      },
+      {
+        id: 'mygo-3rd-badge-soyo',
+        category: 'badge',
+        member: 'soyo',
+        series: 'MyGO!!!!! 3rd LIVE「声を抱えて生きる」',
+        series_i18n: { zh: 'MyGO!!!!! 3rd LIVE「声を抱えて生きる」', ja: 'MyGO!!!!! 3rd LIVE「声を抱えて生きる」', en: 'MyGO!!!!! 3rd LIVE "Koe wo Kakaete Ikiru"' },
+        releaseDate: '2024-02',
+        variant: '主視覺圓徽（隱藏閃徽）',
+        variant_i18n: { zh: '主視覺圓徽（隱藏閃徽）', ja: 'キービジュアル缶バッジ（ホログラム）', en: 'Key Visual Can Badge (Holo Rare)' },
+        officialUrl: 'https://bang-dream.com/events/mygo_3rd',
+        status: 'missing',
+        count: 0,
+        image: '',
+        note: ''
+      },
+      {
+        id: 'mygo-3rd-badge-taki',
+        category: 'badge',
+        member: 'taki',
+        series: 'MyGO!!!!! 3rd LIVE「声を抱えて生きる」',
+        series_i18n: { zh: 'MyGO!!!!! 3rd LIVE「声を抱えて生きる」', ja: 'MyGO!!!!! 3rd LIVE「声を抱えて生きる」', en: 'MyGO!!!!! 3rd LIVE "Koe wo Kakaete Ikiru"' },
+        releaseDate: '2024-02',
+        variant: '主視覺圓徽（常駐款）',
+        variant_i18n: { zh: '主視覺圓徽（常駐款）', ja: 'キービジュアル缶バッジ（ノーマル）', en: 'Key Visual Can Badge (Regular)' },
+        officialUrl: 'https://bang-dream.com/events/mygo_3rd',
+        status: 'missing',
+        count: 0,
+        image: '',
+        note: ''
+      },
+      {
+        id: 'mygo-stand-tomori-uniform',
+        category: 'stand',
+        member: 'tomori',
+        series: 'TV動畫「BanG Dream! It\'s MyGO!!!!!」主視覺系列',
+        series_i18n: { zh: 'TV動畫「BanG Dream! It\'s MyGO!!!!!」主視覺系列', ja: 'TVアニメ「BanG Dream! It\'s MyGO!!!!!」公式グッズ', en: 'TV Anime "BanG Dream! It\'s MyGO!!!!!" Official Goods' },
+        releaseDate: '2023-09',
+        variant: '羽丘女子學園制服立牌',
+        variant_i18n: { zh: '羽丘女子學園制服立牌', ja: 'アクリルスタンド 羽丘女子学園制服ver.', en: 'Acrylic Stand (Haneoka Uniform Ver.)' },
+        officialUrl: 'https://bushiroad-store.com/',
+        status: 'missing',
+        count: 0,
+        image: '',
+        note: ''
+      },
+      {
+        id: 'mygo-stand-anon-uniform',
+        category: 'stand',
+        member: 'anon',
+        series: 'TV動畫「BanG Dream! It\'s MyGO!!!!!」主視覺系列',
+        series_i18n: { zh: 'TV動畫「BanG Dream! It\'s MyGO!!!!!」主視覺系列', ja: 'TVアニメ「BanG Dream! It\'s MyGO!!!!!」公式グッズ', en: 'TV Anime "BanG Dream! It\'s MyGO!!!!!" Official Goods' },
+        releaseDate: '2023-09',
+        variant: '羽丘女子學園制服立牌',
+        variant_i18n: { zh: '羽丘女子學園制服立牌', ja: 'アクリルスタンド 羽丘女子学園制服ver.', en: 'Acrylic Stand (Haneoka Uniform Ver.)' },
+        officialUrl: 'https://bushiroad-store.com/',
+        status: 'missing',
+        count: 0,
+        image: '',
+        note: ''
+      },
+      {
+        id: 'mygo-stand-soyo-live',
+        category: 'stand',
+        member: 'soyo',
+        series: 'MyGO!!!!! 6th LIVE「見つけた景色、たずさえて」',
+        series_i18n: { zh: 'MyGO!!!!! 6th LIVE「見つけた景色、たずさえて」', ja: 'MyGO!!!!! 6th LIVE「見つけた景色、たずさえて」', en: 'MyGO!!!!! 6th LIVE "Mitsuketa Keshiki, Tazusaete"' },
+        releaseDate: '2024-07',
+        variant: '舞台演出服壓克力立牌',
+        variant_i18n: { zh: '舞台演出服壓克力立牌', ja: 'アクリルスタンド 6th LIVE衣装ver.', en: 'Acrylic Stand (6th LIVE Costume Ver.)' },
+        officialUrl: 'https://bang-dream.com/events/mygo_6th',
+        status: 'missing',
+        count: 0,
+        image: '',
+        note: ''
+      },
+      {
+        id: 'mygo-stand-taki-cafe',
+        category: 'stand',
+        member: 'taki',
+        series: 'MyGO!!!!! × GiGO 聯名咖啡廳',
+        series_i18n: { zh: 'MyGO!!!!! × GiGO 聯名咖啡廳', ja: 'MyGO!!!!! × GiGO コラボカフェ', en: 'MyGO!!!!! × GiGO Collab Cafe' },
+        releaseDate: '2024-05',
+        variant: '店員造型限定立牌',
+        variant_i18n: { zh: '店員造型限定立牌', ja: 'ビッグアクリルスタンド カフェ店員ver.', en: 'Big Acrylic Stand (Cafe Staff Ver.)' },
+        officialUrl: 'https://bang-dream.com/goods',
+        status: 'missing',
+        count: 0,
+        image: '',
+        note: ''
+      },
+      {
+        id: 'mygo-plush-tomori',
+        category: 'plush',
+        member: 'tomori',
+        series: 'ぬいぷりけ 掌心絨毛玩偶系列',
+        series_i18n: { zh: 'ぬいぷりけ 掌心絨毛玩偶系列', ja: 'BanG Dream! ぬいぷりけ（フリュー）', en: 'BanG Dream! Nuipuri Plushie Series' },
+        releaseDate: '2024-04',
+        variant: '羽丘制服版（約 15cm）',
+        variant_i18n: { zh: '羽丘制服版（約 15cm）', ja: 'ぬいぷりけ 制服ver.（約15cm）', en: 'Nuipuri Plushie Uniform Ver. (15cm)' },
+        officialUrl: 'https://bang-dream.com/goods',
+        status: 'missing',
+        count: 0,
+        image: '',
+        note: ''
+      },
+      {
+        id: 'mygo-plush-rana',
+        category: 'plush',
+        member: 'rana',
+        series: 'もちどる 軟萌團子玩偶系列',
+        series_i18n: { zh: 'もちどる 軟萌團子玩偶系列', ja: 'BanG Dream! もちどる ぬいぐるみ', en: 'BanG Dream! Mochidoll Plushie Series' },
+        releaseDate: '2024-08',
+        variant: '花咲川制服版（附抹茶芭菲吊牌）',
+        variant_i18n: { zh: '花咲川制服版（附抹茶芭菲吊牌）', ja: 'もちどる 花咲川女子学園制服ver.', en: 'Mochidoll Plushie (Hanasakigawa Uniform)' },
+        officialUrl: 'https://bang-dream.com/goods',
+        status: 'missing',
+        count: 0,
+        image: '',
+        note: ''
+      },
+      {
+        id: 'mygo-card-anon-shikishi',
+        category: 'card',
+        member: 'anon',
+        series: '劇場版「It\'s MyGO!!!!!」前篇入場特典',
+        series_i18n: { zh: '劇場版「It\'s MyGO!!!!!」前篇入場特典', ja: '劇場版「BanG Dream! It\'s MyGO!!!!!」前編 入場者特典', en: 'Movie "It\'s MyGO!!!!!" Part 1 Theater Bonus' },
+        releaseDate: '2024-09',
+        variant: '複製簽名迷你色紙',
+        variant_i18n: { zh: '複製簽名迷你色紙', ja: '描き下ろし複製サイン入りミニ色紙', en: 'Illustrated Mini Shikishi w/ Replicated Signature' },
+        officialUrl: 'https://mygo-movie.bang-dream.com/',
+        status: 'missing',
+        count: 0,
+        image: '',
+        note: ''
+      },
+      {
+        id: 'mygo-card-soyo-bromide',
+        category: 'card',
+        member: 'soyo',
+        series: 'MyGO!!!!! 5th Single「端程山」店鋪特典',
+        series_i18n: { zh: 'MyGO!!!!! 5th Single「端程山」店鋪特典', ja: 'MyGO!!!!! 5th Single「端程山」法人別特典', en: 'MyGO!!!!! 5th Single "Tanoshimi" Store Bonus' },
+        releaseDate: '2024-07',
+        variant: 'L判生寫真（Tower Records）',
+        variant_i18n: { zh: 'L判生寫真（Tower Records）', ja: 'L判ブロマイド（タワーレコード特典）', en: 'L-Size Bromide (Tower Records Bonus)' },
+        officialUrl: 'https://bang-dream.com/discographies',
+        status: 'missing',
+        count: 0,
+        image: '',
+        note: ''
+      },
+      {
+        id: 'mygo-keychain-taki',
+        category: 'keychain',
+        member: 'taki',
+        series: 'MyGO!!!!! 樂器與鼓棒金屬壓克力吊飾',
+        series_i18n: { zh: 'MyGO!!!!! 樂器與鼓棒金屬壓克力吊飾', ja: 'MyGO!!!!! モチーフアクリルキーホルダー', en: 'MyGO!!!!! Motif Acrylic Keychain' },
+        releaseDate: '2024-03',
+        variant: '立希鼓棒造型雙層壓克力鑰匙圈',
+        variant_i18n: { zh: '立希鼓棒造型雙層壓克力鑰匙圈', ja: 'ドラムスティックモチーフ キーホルダー', en: 'Drumsticks Motif Keychain' },
+        officialUrl: 'https://bushiroad-store.com/',
+        status: 'missing',
+        count: 0,
+        image: '',
+        note: ''
+      },
+      {
+        id: 'mygo-tapestry-group',
+        category: 'tapestry',
+        member: 'group',
+        series: 'MyGO!!!!! 2nd Album「跡暖空」發售紀念',
+        series_i18n: { zh: 'MyGO!!!!! 2nd Album「跡暖空」發售紀念', ja: 'MyGO!!!!! 2nd Album「跡暖空」発売記念グッズ', en: 'MyGO!!!!! 2nd Album "Michinoku" Commemorative Goods' },
+        releaseDate: '2024-12',
+        variant: 'B2 橫式全員主視覺掛軸',
+        variant_i18n: { zh: 'B2 橫式全員主視覺掛軸', ja: 'B2タペストリー ジャケットイラストver.', en: 'B2 Tapestry (Jacket Illustration Ver.)' },
+        officialUrl: 'https://bang-dream.com/discographies',
+        status: 'missing',
+        count: 0,
+        image: '',
+        note: ''
+      },
+      {
+        id: 'mygo-disc-mayoiuta',
+        category: 'disc',
+        member: 'group',
+        series: 'MyGO!!!!! 1st Single「迷星叫」',
+        series_i18n: { zh: 'MyGO!!!!! 1st Single「迷星叫」', ja: 'MyGO!!!!! 1st Single「迷星叫」', en: 'MyGO!!!!! 1st Single "Mayoiuta"' },
+        releaseDate: '2022-11',
+        variant: 'CD + Blu-ray 付生産限定盤',
+        variant_i18n: { zh: 'CD + Blu-ray 付生産限定盤', ja: 'Blu-ray付生産限定盤（CD+Blu-ray）', en: 'Limited Edition w/ Blu-ray (CD+BD)' },
+        officialUrl: 'https://bang-dream.com/discographies/3128',
+        status: 'missing',
+        count: 0,
+        image: '',
+        note: ''
+      },
+      {
+        id: 'mygo-disc-meisekiha',
+        category: 'disc',
+        member: 'group',
+        series: 'MyGO!!!!! 1st Album「迷跡波」',
+        series_i18n: { zh: 'MyGO!!!!! 1st Album「迷跡波」', ja: 'MyGO!!!!! 1st Album「迷跡波」', en: 'MyGO!!!!! 1st Album "Meisekiha"' },
+        releaseDate: '2023-11',
+        variant: 'Blu-ray付生産限定盤',
+        variant_i18n: { zh: 'Blu-ray付生産限定盤', ja: 'Blu-ray付生産限定盤（4th LIVE映像収録）', en: 'Limited Edition w/ Blu-ray (incl. 4th LIVE)' },
+        officialUrl: 'https://bang-dream.com/discographies/3464',
+        status: 'missing',
+        count: 0,
+        image: '',
+        note: ''
+      },
+      {
+        id: 'mygo-other-penlight',
+        category: 'other',
+        member: 'group',
+        series: 'MyGO!!!!! 6th LIVE「見つけた景色、たずさえて」',
+        series_i18n: { zh: 'MyGO!!!!! 6th LIVE「見つけた景色、たずさえて」', ja: 'MyGO!!!!! 6th LIVE「見つけた景色、たずさえて」', en: 'MyGO!!!!! 6th LIVE "Mitsuketa Keshiki, Tazusaete"' },
+        releaseDate: '2024-07',
+        variant: '官方應援手燈（12色切換）',
+        variant_i18n: { zh: '官方應援手燈（12色切換）', ja: 'オリジナルペンライト（12色カラーチェンジ）', en: 'Official Penlight (12 Color Switch)' },
+        officialUrl: 'https://bang-dream.com/events/mygo_6th',
+        status: 'missing',
+        count: 0,
+        image: '',
+        note: ''
+      }
+    ];
+
+    // =========================================================================
+    // 3. 應用程式狀態與顯示輔助函式
+    // =========================================================================
+    let currentUser = null; // { uid, displayName, email, photoURL, isDemo }
+    let firebaseCtx = null; // { auth, db, appId, fns }
+    let unsubscribeCloud = null;
+    let items = JSON.parse(JSON.stringify(MASTER_ITEMS));
+    let activeDetailId = null;
+    let authTab = 'login';
+    let modalImageData = '';
+
+    let filters = {
+      category: 'all',
+      member: 'all',
+      series: 'all',
+      status: 'all',
+      search: '',
+      viewMode: 'grouped'
+    };
+
+    const getMemberName = (id) => (MEMBER_MAP[id]?.labels[currentLang]) || (MEMBER_MAP[id]?.labels.zh) || id;
+    const getCategoryName = (id) => (CATEGORY_MAP[id]?.labels[currentLang]) || (CATEGORY_MAP[id]?.labels.zh) || id;
+    const getSeriesName = (item) => (item.series_i18n && item.series_i18n[currentLang]) || item.series || '';
+    const getVariantName = (item) => (item.variant_i18n && item.variant_i18n[currentLang]) || item.variant || '';
+
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-message').textContent = msg;
+      toast.classList.remove('opacity-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.add('opacity-0'), 2400);
+    }
+
+    function setSyncBadge(state) {
+      const el = document.getElementById('ui-sync-status');
+      if (!el) return;
+      const t = tr();
+      if (state === 'saving') {
+        el.className = 'text-[10px] text-amber-600 font-medium';
+        el.textContent = t.syncSaving;
+      } else if (currentUser && !currentUser.isDemo && firebaseCtx) {
+        el.className = 'text-[10px] text-emerald-600 font-medium';
+        el.textContent = t.syncCloud;
+      } else {
+        el.className = 'text-[10px] text-emerald-600 font-medium';
+        el.textContent = t.syncLocal;
+      }
+    }
+
+    // =========================================================================
+    // 4. 多語系與雙模式 UI 更新
+    // =========================================================================
+    function applyLanguage(lang) {
+      if (!['zh', 'ja', 'en'].includes(lang)) return;
+      currentLang = lang;
+      localStorage.setItem(STORAGE_KEYS.LANG, lang);
+      document.documentElement.lang = lang === 'zh' ? 'zh-Hant' : lang;
+      updateStaticLabels();
+      updateModeUI();
+      renderAll();
+    }
+
+    function updateStaticLabels() {
+      const t = tr();
+      document.title = t.pageTitle;
+      document.getElementById('ui-app-title').textContent = t.appTitle;
+      document.getElementById('ui-btn-add').textContent = t.btnAdd;
+      document.getElementById('ui-btn-copy-missing').textContent = t.btnCopyMissing;
+      document.getElementById('ui-btn-export').textContent = t.btnExport;
+      document.getElementById('ui-btn-import').textContent = t.btnImport;
+      document.getElementById('ui-btn-login').textContent = t.btnLogin;
+      document.getElementById('btn-logout').textContent = t.btnLogout;
+      document.getElementById('ui-guest-banner').innerHTML = t.guestBanner;
+      document.getElementById('btn-banner-login').textContent = t.btnBannerLogin;
+
+      document.getElementById('ui-stat-owned-label').textContent = t.statOwned;
+      document.getElementById('ui-stat-preordered-label').textContent = t.statPreordered;
+      document.getElementById('ui-stat-missing-label').textContent = t.statMissing;
+      document.getElementById('ui-official-portal').textContent = t.officialPortal;
+      document.getElementById('ui-member-filter-label').textContent = t.memberFilterLabel;
+
+      document.getElementById('pill-status-all').textContent = t.statusAll;
+      document.getElementById('pill-status-missing').textContent = t.statusMissing;
+      document.getElementById('pill-status-owned').textContent = t.statusOwned;
+      document.getElementById('pill-status-preordered').textContent = t.statusPreordered;
+      document.getElementById('ui-public-hint').textContent = t.publicHint;
+      document.getElementById('filter-search').placeholder = t.searchPlaceholder;
+      document.getElementById('view-grouped').textContent = t.viewGrouped;
+      document.getElementById('view-flat').textContent = t.viewFlat;
+
+      document.getElementById('ui-empty-title').textContent = t.emptyTitle;
+      document.getElementById('ui-empty-subtitle').textContent = t.emptySubtitle;
+      document.getElementById('btn-clear-filters').textContent = t.clearFilters;
+      document.getElementById('ui-footer-brand').textContent = t.footerBrand;
+      document.getElementById('ui-footer-disclaimer').textContent = t.footerDisclaimer;
+
+      // 驗證彈窗
+      document.getElementById('ui-auth-title').textContent = t.authTitle;
+      document.getElementById('ui-auth-desc').innerHTML = t.authDesc;
+      document.getElementById('ui-quick-login-btn').textContent = t.quickLoginBtn;
+      document.getElementById('ui-cloud-auth-divider').textContent = t.cloudDivider;
+      document.getElementById('ui-google-login').textContent = t.googleLogin;
+      document.getElementById('tab-auth-login').textContent = t.tabLogin;
+      document.getElementById('tab-auth-register').textContent = t.tabRegister;
+      document.getElementById('ui-label-email').textContent = t.labelEmail;
+      document.getElementById('ui-label-password').textContent = t.labelPassword;
+      switchAuthTab(authTab);
+
+      // 詳情彈窗
+      document.getElementById('ui-detail-release-label').textContent = t.detailRelease;
+      document.getElementById('ui-detail-category-label').textContent = t.detailCategory;
+      document.getElementById('ui-detail-note-label').textContent = t.detailNote;
+      document.getElementById('ui-detail-official-btn').textContent = t.detailOfficialBtn;
+      document.getElementById('btn-detail-login').textContent = t.detailLoginBtn;
+      document.getElementById('btn-detail-edit').textContent = t.detailEditBtn;
+      document.getElementById('btn-detail-close-bottom').textContent = t.detailCloseBtn;
+
+      // 新增/編輯彈窗
+      document.getElementById('ui-field-category').textContent = t.fieldCategory;
+      document.getElementById('ui-field-member').textContent = t.fieldMember;
+      document.getElementById('ui-field-series').textContent = t.fieldSeries;
+      document.getElementById('field-series').placeholder = t.fieldSeriesPlaceholder;
+      document.getElementById('ui-field-release').textContent = t.fieldRelease;
+      document.getElementById('ui-field-variant').textContent = t.fieldVariant;
+      document.getElementById('field-variant').placeholder = t.fieldVariantPlaceholder;
+      document.getElementById('ui-field-status').textContent = t.fieldStatus;
+      document.getElementById('opt-status-missing').textContent = t.optMissing;
+      document.getElementById('opt-status-owned').textContent = t.optOwned;
+      document.getElementById('opt-status-preordered').textContent = t.optPreordered;
+      document.getElementById('ui-field-count').textContent = t.fieldCount;
+      document.getElementById('ui-field-official-url').textContent = t.fieldOfficialUrl;
+      document.getElementById('ui-field-image').textContent = t.fieldImage;
+      document.getElementById('btn-clear-image').textContent = t.btnClearImage;
+      document.getElementById('ui-image-hint').textContent = t.imageHint;
+      document.getElementById('ui-field-note').textContent = t.fieldNote;
+      document.getElementById('field-note').placeholder = t.fieldNotePlaceholder;
+      document.getElementById('btn-delete-item').textContent = t.btnDelete;
+      document.getElementById('btn-cancel-item-modal').textContent = t.btnCancel;
+      document.getElementById('btn-submit-item').textContent = t.btnSave;
+
+      document.querySelectorAll('.lang-btn').forEach(btn => {
+        const active = btn.dataset.lang === currentLang;
+        btn.className = active
+          ? 'lang-btn px-2 py-1 rounded-lg text-[11px] sm:text-xs font-semibold transition cursor-pointer bg-white text-[#3388BB] shadow-2xs'
+          : 'lang-btn px-2 py-1 rounded-lg text-[11px] sm:text-xs font-semibold transition cursor-pointer text-slate-600 hover:text-slate-900';
+      });
+
+      populateFormSelects();
+      renderOfficialPortals();
+    }
+
+    function populateFormSelects() {
+      const catSel = document.getElementById('field-category');
+      const prevCat = catSel.value;
+      catSel.innerHTML = CATEGORIES.filter(c => c.id !== 'all').map(c =>
+        `<option value="${c.id}">${escapeHtml(c.labels[currentLang] || c.labels.zh)}</option>`
+      ).join('');
+      if (prevCat) catSel.value = prevCat;
+
+      const memSel = document.getElementById('field-member');
+      const prevMem = memSel.value;
+      memSel.innerHTML = MEMBERS.map(m =>
+        `<option value="${m.id}">${escapeHtml(m.labels[currentLang] || m.labels.zh)}</option>`
+      ).join('');
+      if (prevMem) memSel.value = prevMem;
+    }
+
+    function renderOfficialPortals() {
+      const html = OFFICIAL_LINKS.map(link => {
+        const label = link.label[currentLang] || link.label.zh;
+        return `
+          <a
+            href="${escapeHtml(link.url)}"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white hover:bg-[#3388BB] text-slate-700 hover:text-white border border-slate-200/90 hover:border-[#3388BB] text-[11px] font-medium shadow-2xs transition"
+          >
+            ${link.icon}
+            <span>${escapeHtml(label)}</span>
+          </a>
+        `;
+      }).join('');
+      document.getElementById('header-official-links').innerHTML = html;
+      document.getElementById('footer-official-links').innerHTML = html;
+    }
+
+    function updateModeUI() {
+      const t = tr();
+      const badge = document.getElementById('ui-mode-badge');
+      const subtitle = document.getElementById('ui-subtitle');
+      const toolbar = document.getElementById('personal-toolbar');
+      const loginBtn = document.getElementById('btn-open-auth');
+      const profilePill = document.getElementById('user-profile-pill');
+      const guestBanner = document.getElementById('guest-banner');
+      const progressBar = document.getElementById('personal-progress-bar');
+      const statusWrapper = document.getElementById('status-filter-wrapper');
+      const publicHint = document.getElementById('public-filter-hint');
+      const container = document.getElementById('catalog-container');
+
+      if (!currentUser) {
+        badge.textContent = t.modePublic;
+        badge.className = 'px-2 py-0.5 rounded-md text-[11px] font-semibold bg-slate-100 text-slate-600';
+        subtitle.textContent = t.subtitlePublic;
+
+        toolbar.classList.add('hidden');
+        toolbar.classList.remove('flex');
+        loginBtn.classList.remove('hidden');
+        profilePill.classList.add('hidden');
+        profilePill.classList.remove('flex');
+
+        guestBanner.classList.remove('hidden');
+        progressBar.classList.add('hidden');
+
+        statusWrapper.classList.add('hidden');
+        statusWrapper.classList.remove('flex');
+        publicHint.classList.remove('hidden');
+
+        container.classList.remove('mode-personal');
+        container.classList.add('mode-public');
+      } else {
+        badge.textContent = t.modePersonal;
+        badge.className = 'px-2 py-0.5 rounded-md text-[11px] font-semibold bg-[#3388BB]/15 text-[#3388BB]';
+        subtitle.textContent = t.subtitlePersonal;
+
+        toolbar.classList.remove('hidden');
+        toolbar.classList.add('flex');
+        loginBtn.classList.add('hidden');
+        profilePill.classList.remove('hidden');
+        profilePill.classList.add('flex');
+
+        const name = currentUser.displayName || (currentUser.email ? currentUser.email.split('@')[0] : 'MyGO Fan');
+        document.getElementById('user-display-name').textContent = name;
+        const avatarEl = document.getElementById('user-avatar');
+        if (currentUser.photoURL) {
+          avatarEl.innerHTML = `<img src="${escapeHtml(currentUser.photoURL)}" alt="avatar" class="w-full h-full object-cover" />`;
+        } else {
+          avatarEl.textContent = name.charAt(0).toUpperCase();
+        }
+        setSyncBadge('saved');
+
+        guestBanner.classList.add('hidden');
+        progressBar.classList.remove('hidden');
+
+        statusWrapper.classList.remove('hidden');
+        statusWrapper.classList.add('flex');
+        publicHint.classList.add('hidden');
+
+        container.classList.remove('mode-public');
+        container.classList.add('mode-personal');
+      }
+    }
+
+    // =========================================================================
+    // 5. 圖鑑網格渲染
+    // =========================================================================
+    function renderAll() {
+      renderCategoryTabs();
+      renderMemberFilters();
+      renderSeriesSelect();
+      if (currentUser) updateStats();
+      renderCatalog();
+    }
+
+    function renderCategoryTabs() {
+      const el = document.getElementById('category-tabs');
+      el.innerHTML = CATEGORIES.map(cat => {
+        const count = cat.id === 'all' ? items.length : items.filter(i => i.category === cat.id).length;
+        const active = filters.category === cat.id;
+        return `
+          <button
+            type="button"
+            data-cat="${cat.id}"
+            class="cat-tab shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition cursor-pointer ${
+              active ? 'bg-[#3388BB] text-white shadow-xs' : 'bg-white text-slate-600 hover:bg-slate-100 border border-slate-200/80'
+            }"
+          >
+            <span>${escapeHtml(cat.labels[currentLang] || cat.labels.zh)}</span>
+            <span class="px-1.5 py-0.2 rounded-full text-[11px] font-bold ${active ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-500'}">${count}</span>
+          </button>
+        `;
+      }).join('');
+
+      el.querySelectorAll('.cat-tab').forEach(btn => {
+        btn.addEventListener('click', () => {
+          filters.category = btn.dataset.cat;
+          renderAll();
+        });
+      });
+    }
+
+    function renderMemberFilters() {
+      const t = tr();
+      const el = document.getElementById('member-filter-group');
+      let html = `
+        <button
+          type="button"
+          data-member="all"
+          class="mem-btn px-3 py-1 rounded-full text-xs font-medium transition cursor-pointer ${
+            filters.member === 'all' ? 'bg-slate-800 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+          }"
+        >${escapeHtml(t.allMembers)}</button>
+      `;
+
+      html += MEMBERS.map(m => {
+        const active = filters.member === m.id;
+        return `
+          <button
+            type="button"
+            data-member="${m.id}"
+            class="mem-btn inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium transition cursor-pointer border ${
+              active ? 'bg-slate-900 text-white border-slate-900 shadow-xs' : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
+            }"
+          >
+            <span class="w-2.5 h-2.5 rounded-full shrink-0 border border-black/10" style="background-color: ${m.color};"></span>
+            <span>${escapeHtml(m.labels[currentLang] || m.labels.zh)}</span>
+          </button>
+        `;
+      }).join('');
+
+      el.innerHTML = html;
+      el.querySelectorAll('.mem-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          filters.member = btn.dataset.member;
+          renderAll();
+        });
+      });
+    }
+
+    function renderSeriesSelect() {
+      const t = tr();
+      const sel = document.getElementById('filter-series');
+      const map = new Map();
+      items.forEach(i => {
+        if (i.series && !map.has(i.series)) map.set(i.series, getSeriesName(i));
+      });
+
+      sel.innerHTML = `<option value="all">${escapeHtml(t.allSeriesFormat(map.size))}</option>` +
+        Array.from(map.entries()).map(([k, v]) => `<option value="${escapeHtml(k)}">${escapeHtml(v)}</option>`).join('');
+
+      if (map.has(filters.series)) {
+        sel.value = filters.series;
+      } else {
+        sel.value = 'all';
+        filters.series = 'all';
+      }
+
+      const datalist = document.getElementById('series-suggestions');
+      datalist.innerHTML = Array.from(map.values()).map(s => `<option value="${escapeHtml(s)}"></option>`).join('');
+    }
+
+    function getFilteredItems() {
+      const q = filters.search.trim().toLowerCase();
+      return items.filter(item => {
+        if (filters.category !== 'all' && item.category !== filters.category) return false;
+        if (filters.member !== 'all' && item.member !== filters.member) return false;
+        if (filters.series !== 'all' && item.series !== filters.series) return false;
+        if (currentUser && filters.status !== 'all' && item.status !== filters.status) return false;
+        if (q) {
+          const sAll = item.series_i18n ? Object.values(item.series_i18n).join(' ') : item.series;
+          const vAll = item.variant_i18n ? Object.values(item.variant_i18n).join(' ') : item.variant;
+          const mAll = MEMBER_MAP[item.member] ? Object.values(MEMBER_MAP[item.member].labels).join(' ') : item.member;
+          const cAll = CATEGORY_MAP[item.category] ? Object.values(CATEGORY_MAP[item.category].labels).join(' ') : item.category;
+          const hay = `${sAll} ${vAll} ${mAll} ${cAll} ${item.releaseDate || ''} ${item.note || ''}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+    }
+
+    function updateStats() {
+      const t = tr();
+      const scope = items.filter(item => {
+        if (filters.category !== 'all' && item.category !== filters.category) return false;
+        if (filters.member !== 'all' && item.member !== filters.member) return false;
+        if (filters.series !== 'all' && item.series !== filters.series) return false;
+        return true;
+      });
+
+      const total = scope.length;
+      const owned = scope.filter(i => i.status === 'owned').length;
+      const preordered = scope.filter(i => i.status === 'preordered').length;
+      const missing = scope.filter(i => i.status === 'missing').length;
+
+      const ownedPct = total > 0 ? (owned / total) * 100 : 0;
+      const prePct = total > 0 ? (preordered / total) * 100 : 0;
+
+      const isFiltered = filters.category !== 'all' || filters.member !== 'all' || filters.series !== 'all';
+      document.getElementById('ui-progress-label').textContent = isFiltered ? t.progressFiltered : t.progressAll;
+      document.getElementById('ui-stat-summary').textContent = t.summaryFormat(owned, total, ownedPct.toFixed(1));
+      document.getElementById('stat-owned').textContent = owned;
+      document.getElementById('stat-preordered').textContent = preordered;
+      document.getElementById('stat-missing').textContent = missing;
+      document.getElementById('bar-owned').style.width = `${ownedPct.toFixed(1)}%`;
+      document.getElementById('bar-preordered').style.width = `${prePct.toFixed(1)}%`;
+      document.getElementById('stat-percent').textContent = `${ownedPct.toFixed(1)}%`;
+    }
+
+    function renderCatalog() {
+      const t = tr();
+      const container = document.getElementById('catalog-container');
+      const emptyEl = document.getElementById('empty-state');
+      const filtered = getFilteredItems();
+
+      if (filtered.length === 0) {
+        container.innerHTML = '';
+        emptyEl.classList.remove('hidden');
+        return;
+      }
+
+      emptyEl.classList.add('hidden');
+
+      if (filters.viewMode === 'flat') {
+        container.innerHTML = `
+          <div class="bg-white rounded-2xl border border-slate-200/90 p-4 sm:p-6 shadow-xs">
+            <h2 class="text-sm sm:text-base font-bold text-slate-800 mb-4">${escapeHtml(t.flatTitleFormat(filtered.length))}</h2>
+            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
+              ${filtered.map(item => buildCardHTML(item, true)).join('')}
+            </div>
+          </div>
+        `;
+      } else {
+        const groups = {};
+        filtered.forEach(item => {
+          if (!groups[item.series]) groups[item.series] = [];
+          groups[item.series].push(item);
+        });
+
+        container.innerHTML = Object.entries(groups).map(([seriesKey, groupItems]) => {
+          const allInSeries = items.filter(i => i.series === seriesKey);
+          const ownedInSeries = allInSeries.filter(i => i.status === 'owned').length;
+          const isComplete = currentUser && ownedInSeries === allInSeries.length && allInSeries.length > 0;
+          const releaseDate = allInSeries[0]?.releaseDate || '';
+          const displaySeries = getSeriesName(allInSeries[0]);
+
+          const badgeHTML = currentUser
+            ? `<div class="text-xs font-semibold text-slate-600 bg-slate-100 px-3 py-1 rounded-full self-start sm:self-auto">${t.seriesProgressFormat(ownedInSeries, allInSeries.length)}</div>`
+            : `<div class="text-xs font-medium text-slate-500 bg-slate-100 px-3 py-1 rounded-full self-start sm:self-auto">${escapeHtml(t.seriesCountFormat(allInSeries.length))}</div>`;
+
+          return `
+            <section class="bg-white rounded-2xl border border-slate-200/90 p-4 sm:p-6 shadow-xs">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3.5 mb-5 border-b border-slate-100">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="w-1.5 h-5 rounded-full bg-[#3388BB]"></span>
+                  <h2 class="text-base sm:text-lg font-bold text-slate-900">${escapeHtml(displaySeries)}</h2>
+                  ${releaseDate ? `<span class="px-2 py-0.5 rounded-md text-[11px] font-medium bg-slate-100 text-slate-500">${escapeHtml(releaseDate)}</span>` : ''}
+                  ${isComplete ? `<span class="px-2 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700">${escapeHtml(t.seriesComplete)}</span>` : ''}
+                </div>
+                ${badgeHTML}
+              </div>
+
+              <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
+                ${groupItems.map(item => buildCardHTML(item, false)).join('')}
+              </div>
+            </section>
+          `;
+        }).join('');
+      }
+
+      // 綁定卡片點擊（未登入開啟詳情；已登入切換狀態）
+      container.querySelectorAll('.card-trigger').forEach(el => {
+        el.addEventListener('click', () => {
+          const id = el.dataset.id;
+          if (!currentUser) {
+            openDetailModal(id);
+          } else {
+            cycleStatus(id);
+          }
+        });
+      });
+
+      container.querySelectorAll('.btn-card-detail').forEach(btn => {
+        btn.addEventListener('click', e => {
+          e.stopPropagation();
+          openDetailModal(btn.dataset.id);
+        });
+      });
+
+      container.querySelectorAll('.btn-card-edit').forEach(btn => {
+        btn.addEventListener('click', e => {
+          e.stopPropagation();
+          openEditModal(btn.dataset.id);
+        });
+      });
+    }
+
+    function buildCardHTML(item, showSeriesSub) {
+      const t = tr();
+      const catMeta = CATEGORY_MAP[item.category] || CATEGORY_MAP.other;
+      const memMeta = MEMBER_MAP[item.member] || MEMBER_MAP.group;
+      const displayCat = getCategoryName(item.category);
+      const displayMem = getMemberName(item.member);
+      const displayVar = getVariantName(item);
+      const displaySer = getSeriesName(item);
+      const isHolo = /閃|隱藏|限定|簽名|ホロ|Holo|Rare|Limited/i.test(`${item.variant} ${displayVar}`);
+      const isPersonal = Boolean(currentUser);
+
+      let statusBadge = '';
+      if (isPersonal) {
+        if (item.status === 'owned') {
+          statusBadge = `<span class="absolute -bottom-1.5 -right-1.5 z-10 w-6 h-6 rounded-full bg-emerald-500 text-white border-2 border-white shadow-xs flex items-center justify-center text-xs font-bold" title="${escapeHtml(t.badgeOwned)}">✓</span>`;
+        } else if (item.status === 'preordered') {
+          statusBadge = `<span class="absolute -bottom-1.5 -right-1.5 z-10 px-1.5 h-6 rounded-full bg-amber-400 text-slate-900 border-2 border-white shadow-xs flex items-center justify-center text-[10px] font-bold" title="${escapeHtml(t.badgePreordered)}">${escapeHtml(t.badgePreorderedShort)}</span>`;
+        } else {
+          statusBadge = `<span class="absolute -bottom-1.5 -right-1.5 z-10 px-1.5 h-6 rounded-full bg-slate-700/90 text-white border-2 border-white shadow-xs flex items-center justify-center text-[10px] font-bold" title="${escapeHtml(t.badgeMissing)}">${escapeHtml(t.badgeMissingShort)}</span>`;
+        }
+      }
+
+      const countBadge = (isPersonal && item.count > 1)
+        ? `<span class="absolute -top-1.5 -left-1.5 z-10 px-1.5 py-0.5 rounded-full bg-[#3388BB] text-white text-[11px] font-bold border border-white shadow-xs">×${item.count}</span>`
+        : '';
+
+      const topRightHTML = isPersonal
+        ? `<div class="flex items-center gap-1 shrink-0">
+             <button type="button" data-id="${item.id}" class="btn-card-detail w-6 h-6 rounded-full bg-white hover:bg-slate-800 text-slate-400 hover:text-white border border-slate-200 flex items-center justify-center text-[11px] opacity-90 sm:opacity-0 sm:group-hover:opacity-100 transition cursor-pointer" title="${escapeHtml(t.detailTooltip)}">🔗</button>
+             <button type="button" data-id="${item.id}" class="btn-card-edit w-6 h-6 rounded-full bg-white hover:bg-[#3388BB] text-slate-400 hover:text-white border border-slate-200 flex items-center justify-center text-xs opacity-90 sm:opacity-0 sm:group-hover:opacity-100 transition cursor-pointer" title="${escapeHtml(t.editTooltip)}">✎</button>
+           </div>`
+        : `<span class="text-[10px] text-slate-400 shrink-0">${escapeHtml(item.releaseDate || '')}</span>`;
+
+      const visualHTML = item.image
+        ? `<img src="${escapeHtml(item.image)}" alt="${escapeHtml(displayVar)}" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+           ${buildVectorArt(item, memMeta, true)}`
+        : buildVectorArt(item, memMeta, false);
+
+      const standBase = item.category === 'stand'
+        ? `<div class="w-16 h-1.5 mx-auto mt-1 rounded-full opacity-85" style="background-color: ${memMeta.color};"></div>`
+        : '';
+
+      let borderClass = 'border-solid border-slate-200/90 bg-white';
+      if (isPersonal) {
+        if (item.status === 'owned') borderClass = 'border-solid border-[#3388BB]/40 bg-white';
+        else if (item.status === 'preordered') borderClass = 'border-solid border-amber-300 bg-amber-50/20';
+        else borderClass = 'border-dashed border-slate-300 bg-slate-50/40';
+      }
+
+      return `
+        <div class="merch-card group relative flex flex-col justify-between p-3 rounded-2xl border ${borderClass} hover:shadow-md hover:border-[#3388BB] transition select-none status-${item.status}">
+          <div class="flex items-center justify-between gap-1 mb-2">
+            <span class="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-slate-100 text-slate-600 truncate">${escapeHtml(displayCat)}</span>
+            ${topRightHTML}
+          </div>
+
+          <div class="flex-1 flex flex-col items-center justify-center my-1">
+            <div data-id="${item.id}" class="card-trigger relative ${catMeta.frameWidth} mx-auto cursor-pointer" title="${escapeHtml(isPersonal ? t.toggleTooltip : t.detailTooltip)}">
+              <div class="merch-visual w-full ${catMeta.shapeClass} overflow-hidden border border-slate-200/80 bg-white relative flex items-center justify-center ${
+                isPersonal && item.status === 'preordered' ? 'ring-2 ring-amber-400 ring-offset-1' : ''
+              }">
+                ${visualHTML}
+                ${isHolo ? '<div class="holo-glint absolute inset-0 pointer-events-none"></div>' : ''}
+              </div>
+              ${countBadge}
+              ${statusBadge}
+            </div>
+            ${standBase}
+          </div>
+
+          <div class="mt-2.5 text-center w-full">
+            <div class="inline-flex items-center justify-center gap-1 max-w-full">
+              <span class="w-2 h-2 rounded-full shrink-0" style="background-color: ${memMeta.color};"></span>
+              <span class="font-bold text-xs sm:text-sm text-slate-900 truncate">${escapeHtml(displayMem)}</span>
+            </div>
+            <div class="mt-0.5 text-xs text-slate-700 font-medium line-clamp-1" title="${escapeHtml(displayVar)}">${escapeHtml(displayVar)}</div>
+            ${showSeriesSub ? `<div class="mt-0.5 text-[10px] text-slate-400 truncate" title="${escapeHtml(displaySer)}">${escapeHtml(displaySer)}</div>` : ''}
+            ${isPersonal && item.note ? `<div class="mt-1.5 text-[10px] text-[#28729e] bg-[#3388BB]/10 px-2 py-0.5 rounded-md truncate" title="${escapeHtml(item.note)}">📝 ${escapeHtml(item.note)}</div>` : ''}
+          </div>
+        </div>
+      `;
+    }
+
+    function buildVectorArt(item, memMeta, hidden) {
+      const c = memMeta.color;
+      const d = memMeta.dark;
+      const l = memMeta.light;
+      let svg = '';
+
+      switch (item.category) {
+        case 'badge':
+          svg = `<svg class="w-11 h-11" viewBox="0 0 48 48" fill="none"><circle cx="24" cy="24" r="19" fill="${c}" fill-opacity="0.22" stroke="${d}" stroke-width="2.2"/><circle cx="24" cy="24" r="14" stroke="${d}" stroke-width="1.2" stroke-dasharray="3 2"/><path d="M24 14l2.6 5.5 6 .8-4.3 4.2 1 6-5.3-2.8-5.3 2.8 1-6-4.3-4.2 6-.8L24 14z" fill="${c}" stroke="${d}" stroke-width="1.5"/></svg>`;
+          break;
+        case 'stand':
+          svg = `<svg class="w-12 h-14" viewBox="0 0 48 56" fill="none"><rect x="11" y="5" width="26" height="39" rx="6" fill="${c}" fill-opacity="0.24" stroke="${d}" stroke-width="2"/><circle cx="24" cy="18" r="5.5" fill="${c}" stroke="${d}" stroke-width="1.6"/><path d="M16 37c0-4.8 3.6-8.5 8-8.5s8 3.7 8 8.5" fill="${c}" stroke="${d}" stroke-width="1.6"/><ellipse cx="24" cy="49" rx="15" ry="3.5" fill="${c}" stroke="${d}" stroke-width="1.8"/></svg>`;
+          break;
+        case 'plush':
+          svg = `<svg class="w-12 h-12" viewBox="0 0 48 48" fill="none"><circle cx="14" cy="14" r="5" fill="${c}" stroke="${d}" stroke-width="1.8"/><circle cx="34" cy="14" r="5" fill="${c}" stroke="${d}" stroke-width="1.8"/><circle cx="24" cy="24" r="13" fill="${l}" stroke="${d}" stroke-width="2"/><circle cx="19.5" cy="22.5" r="1.8" fill="${d}"/><circle cx="28.5" cy="22.5" r="1.8" fill="${d}"/><path d="M21 27.5c1.5 1.8 4.5 1.8 6 0" stroke="${d}" stroke-width="1.8" stroke-linecap="round"/></svg>`;
+          break;
+        case 'card':
+          svg = `<svg class="w-12 h-14" viewBox="0 0 48 56" fill="none"><rect x="9" y="6" width="30" height="44" rx="3.5" fill="#FFF" stroke="${d}" stroke-width="2"/><rect x="13" y="10" width="22" height="27" rx="2" fill="${c}" fill-opacity="0.32" stroke="${d}" stroke-width="1.4"/><path d="M15 33l6-7 5 5 4-4 5 6H15z" fill="${c}"/><line x1="14" y1="42" x2="34" y2="42" stroke="${d}" stroke-width="1.8" stroke-linecap="round"/></svg>`;
+          break;
+        case 'keychain':
+          svg = `<svg class="w-11 h-12" viewBox="0 0 48 52" fill="none"><circle cx="24" cy="10" r="4.5" stroke="${d}" stroke-width="2"/><line x1="24" y1="14.5" x2="24" y2="20" stroke="${d}" stroke-width="2"/><path d="M24 20l11 9-4 14H17l-4-14 11-9z" fill="${c}" fill-opacity="0.3" stroke="${d}" stroke-width="2" stroke-linejoin="round"/><circle cx="24" cy="32" r="3.5" fill="${c}"/></svg>`;
+          break;
+        case 'tapestry':
+          svg = `<svg class="w-12 h-14" viewBox="0 0 48 56" fill="none"><path d="M16 9l8-4 8 4" stroke="${d}" stroke-width="1.6" stroke-linecap="round"/><rect x="8" y="9" width="32" height="3.5" rx="1.75" fill="${d}"/><rect x="11" y="12.5" width="26" height="31" fill="${c}" fill-opacity="0.25" stroke="${d}" stroke-width="1.8"/><rect x="8" y="43.5" width="32" height="3.5" rx="1.75" fill="${d}"/><circle cx="24" cy="27" r="6" fill="${c}" stroke="${d}" stroke-width="1.5"/></svg>`;
+          break;
+        case 'disc':
+          svg = `<svg class="w-12 h-12" viewBox="0 0 48 48" fill="none"><rect x="7" y="8" width="26" height="32" rx="2.5" fill="${c}" fill-opacity="0.28" stroke="${d}" stroke-width="2"/><circle cx="31" cy="26" r="11" fill="#FFF" stroke="${d}" stroke-width="2"/><circle cx="31" cy="26" r="6.5" fill="${c}" fill-opacity="0.35"/><circle cx="31" cy="26" r="2.5" fill="#FFF" stroke="${d}" stroke-width="1.6"/></svg>`;
+          break;
+        default:
+          svg = `<svg class="w-11 h-11" viewBox="0 0 48 48" fill="none"><rect x="9" y="16" width="30" height="24" rx="4" fill="${c}" fill-opacity="0.25" stroke="${d}" stroke-width="2"/><path d="M17 16v-3a7 7 0 0114 0v3" stroke="${d}" stroke-width="2"/><circle cx="24" cy="28" r="4" fill="${c}" stroke="${d}" stroke-width="1.6"/></svg>`;
+      }
+
+      return `
+        <div style="display: ${hidden ? 'none' : 'flex'}; background: linear-gradient(160deg, #ffffff 15%, ${l} 100%);" class="w-full h-full flex-col items-center justify-center p-2 text-center">
+          ${svg}
+          <span class="mt-1 text-[9px] font-bold tracking-wider uppercase" style="color: ${d};">${escapeHtml(memMeta.en)}</span>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 6. 資料儲存（支援本機 localStorage 與雲端 Firestore 雙重備份）
+    // =========================================================================
+    async function persistPersonalData() {
+      if (!currentUser) return;
+      setSyncBadge('saving');
+
+      // 1. 立即寫入本機 localStorage 確保離線或重整不遺失
+      try {
+        localStorage.setItem(`${STORAGE_KEYS.DEMO_ITEMS}_${currentUser.uid}`, JSON.stringify(items));
+      } catch (e) {
+        console.warn('localStorage write skipped:', e);
+      }
+
+      // 2. 若已連接 Firebase 雲端帳號，同步寫入 Firestore
+      if (!currentUser.isDemo && firebaseCtx) {
+        try {
+          const { db, appId, fns } = firebaseCtx;
+          const docRef = fns.doc(db, 'artifacts', appId, 'users', currentUser.uid, 'catalog', 'mygo_merch_v2');
+          await fns.setDoc(docRef, {
+            items,
+            updatedAt: new Date().toISOString()
+          });
+        } catch (err) {
+          console.error('Firestore save error:', err);
+        }
+      }
+
+      setSyncBadge('saved');
+    }
+
+    function activatePersonalSession(userObj) {
+      currentUser = userObj;
+      if (userObj.isDemo) {
+        localStorage.setItem(STORAGE_KEYS.DEMO_USER, JSON.stringify(userObj));
+      }
+
+      // 先從本機載入該帳號的收藏紀錄（零延遲顯示）
+      const cached = localStorage.getItem(`${STORAGE_KEYS.DEMO_ITEMS}_${userObj.uid}`);
+      if (cached) {
+        try {
+          const parsed = JSON.parse(cached);
+          if (Array.isArray(parsed) && parsed.length > 0) items = parsed;
+        } catch (e) {}
+      } else {
+        items = JSON.parse(JSON.stringify(MASTER_ITEMS));
+      }
+
+      updateModeUI();
+      renderAll();
+
+      // 若是 Firebase 雲端帳號，背景建立 Firestore 即時同步
+      if (!userObj.isDemo && firebaseCtx) {
+        const { db, appId, fns } = firebaseCtx;
+        const docRef = fns.doc(db, 'artifacts', appId, 'users', userObj.uid, 'catalog', 'mygo_merch_v2');
+        if (unsubscribeCloud) unsubscribeCloud();
+
+        fns.getDoc(docRef).then(snap => {
+          if (!snap.exists()) {
+            fns.setDoc(docRef, { items, updatedAt: new Date().toISOString() }).catch(() => {});
+          }
+          unsubscribeCloud = fns.onSnapshot(
+            docRef,
+            docSnap => {
+              if (docSnap.exists() && Array.isArray(docSnap.data().items)) {
+                items = docSnap.data().items;
+                localStorage.setItem(`${STORAGE_KEYS.DEMO_ITEMS}_${userObj.uid}`, JSON.stringify(items));
+                setSyncBadge('saved');
+                renderAll();
+              }
+            },
+            err => console.warn('Cloud snapshot error:', err)
+          );
+        }).catch(err => console.warn('Cloud init error:', err));
+      }
+    }
+
+    function logoutSession() {
+      if (unsubscribeCloud) {
+        unsubscribeCloud();
+        unsubscribeCloud = null;
+      }
+      localStorage.removeItem(STORAGE_KEYS.DEMO_USER);
+      if (firebaseCtx && firebaseCtx.auth && currentUser && !currentUser.isDemo) {
+        firebaseCtx.fns.signOut(firebaseCtx.auth).catch(() => {});
+      }
+      currentUser = null;
+      filters.status = 'all';
+      items = JSON.parse(JSON.stringify(MASTER_ITEMS));
+      updateModeUI();
+      renderAll();
+    }
+
+    // =========================================================================
+    // 7. 背景非同步初始化 Firebase（絕不阻塞主畫面渲染）
+    // =========================================================================
+    async function initFirebaseInBackground() {
+      try {
+        let cfg = null;
+        if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+          cfg = typeof __firebase_config === 'string' ? JSON.parse(__firebase_config) : __firebase_config;
+        } else if (USER_FIREBASE_CONFIG && USER_FIREBASE_CONFIG.apiKey) {
+          cfg = USER_FIREBASE_CONFIG;
+        }
+
+        if (!cfg || !cfg.apiKey) return;
+
+        const [appMod, authMod, fsMod] = await Promise.all([
+          import("https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js"),
+          import("https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js"),
+          import("https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js")
+        ]);
+
+        const app = appMod.initializeApp(cfg);
+        const auth = authMod.getAuth(app);
+        const db = fsMod.getFirestore(app);
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'mygo-merch-catalog';
+
+        firebaseCtx = {
+          auth,
+          db,
+          appId,
+          fns: {
+            GoogleAuthProvider: authMod.GoogleAuthProvider,
+            signInWithPopup: authMod.signInWithPopup,
+            signInWithEmailAndPassword: authMod.signInWithEmailAndPassword,
+            createUserWithEmailAndPassword: authMod.createUserWithEmailAndPassword,
+            signInWithCustomToken: authMod.signInWithCustomToken,
+            signOut: authMod.signOut,
+            onAuthStateChanged: authMod.onAuthStateChanged,
+            doc: fsMod.doc,
+            getDoc: fsMod.getDoc,
+            setDoc: fsMod.setDoc,
+            onSnapshot: fsMod.onSnapshot
+          }
+        };
+
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          await authMod.signInWithCustomToken(auth, __initial_auth_token).catch(() => {});
+        }
+
+        authMod.onAuthStateChanged(auth, user => {
+          if (user) {
+            activatePersonalSession({
+              uid: user.uid,
+              displayName: user.displayName,
+              email: user.email,
+              photoURL: user.photoURL,
+              isDemo: false
+            });
+          }
+        });
+      } catch (err) {
+        console.warn('Firebase background init skipped (using local mode):', err);
+      }
+    }
+
+    // =========================================================================
+    // 8. 互動邏輯（狀態切換、詳情彈窗、新增編輯、缺收清單複製）
+    // =========================================================================
+    async function cycleStatus(id) {
+      if (!currentUser) {
+        openDetailModal(id);
+        return;
+      }
+      const item = items.find(i => i.id === id);
+      if (!item) return;
+
+      const t = tr();
+      const seq = ['missing', 'owned', 'preordered'];
+      const next = seq[(seq.indexOf(item.status) + 1) % seq.length];
+      item.status = next;
+      if (next === 'owned' && item.count === 0) item.count = 1;
+      if (next === 'missing') item.count = 0;
+
+      renderAll();
+      const mem = getMemberName(item.member);
+      const variant = getVariantName(item);
+      const toastMap = {
+        owned: t.toastOwned(mem, variant),
+        preordered: t.toastPreordered(mem, variant),
+        missing: t.toastMissing(mem, variant)
+      };
+      showToast(toastMap[next]);
+      await persistPersonalData();
+    }
+
+    function openDetailModal(id) {
+      const item = items.find(i => i.id === id);
+      if (!item) return;
+      activeDetailId = id;
+
+      const t = tr();
+      const catMeta = CATEGORY_MAP[item.category] || CATEGORY_MAP.other;
+      const memMeta = MEMBER_MAP[item.member] || MEMBER_MAP.group;
+
+      document.getElementById('detail-category-badge').textContent = getCategoryName(item.category);
+      document.getElementById('detail-member-dot').style.backgroundColor = memMeta.color;
+      document.getElementById('detail-member').textContent = getMemberName(item.member);
+      document.getElementById('detail-variant').textContent = getVariantName(item);
+      document.getElementById('detail-series').textContent = getSeriesName(item);
+      document.getElementById('detail-release').textContent = item.releaseDate || t.detailUnlabeled;
+      document.getElementById('detail-category').textContent = getCategoryName(item.category);
+      document.getElementById('btn-detail-official').href = item.officialUrl || 'https://bang-dream.com/goods';
+
+      const noteRow = document.getElementById('detail-note-row');
+      if (item.note) {
+        noteRow.classList.remove('hidden');
+        document.getElementById('detail-note').textContent = item.note;
+      } else {
+        noteRow.classList.add('hidden');
+      }
+
+      if (currentUser) {
+        document.getElementById('btn-detail-login').classList.add('hidden');
+        document.getElementById('btn-detail-edit').classList.remove('hidden');
+      } else {
+        document.getElementById('btn-detail-login').classList.remove('hidden');
+        document.getElementById('btn-detail-edit').classList.add('hidden');
+      }
+
+      const visual = item.image
+        ? `<img src="${escapeHtml(item.image)}" alt="${escapeHtml(getVariantName(item))}" class="w-full h-full object-cover" />`
+        : buildVectorArt(item, memMeta, false);
+
+      document.getElementById('detail-visual-container').innerHTML = `
+        <div class="w-32 mx-auto">
+          <div class="w-full ${catMeta.shapeClass} overflow-hidden border border-slate-200 shadow-sm bg-white flex items-center justify-center">
+            ${visual}
+          </div>
+          ${item.category === 'stand' ? `<div class="w-20 h-1.5 mx-auto mt-1.5 rounded-full" style="background-color: ${memMeta.color};"></div>` : ''}
+        </div>
+      `;
+
+      const modal = document.getElementById('detail-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeDetailModal() {
+      const modal = document.getElementById('detail-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function copyMissingList() {
+      if (!currentUser) return;
+      const t = tr();
+      const missing = items.filter(item => {
+        if (item.status !== 'missing') return false;
+        if (filters.category !== 'all' && item.category !== filters.category) return false;
+        if (filters.member !== 'all' && item.member !== filters.member) return false;
+        if (filters.series !== 'all' && item.series !== filters.series) return false;
+        return true;
+      });
+
+      if (missing.length === 0) {
+        showToast(t.toastNoMissing);
+        return;
+      }
+
+      const grouped = {};
+      missing.forEach(item => {
+        const cat = getCategoryName(item.category);
+        const ser = getSeriesName(item);
+        const mem = getMemberName(item.member);
+        const variant = getVariantName(item);
+        if (!grouped[cat]) grouped[cat] = {};
+        if (!grouped[cat][ser]) grouped[cat][ser] = [];
+        grouped[cat][ser].push(`${mem}（${variant}）`);
+      });
+
+      const lines = [t.missingHeader];
+      Object.entries(grouped).forEach(([cat, serMap]) => {
+        lines.push(`\n■ ${cat}`);
+        Object.entries(serMap).forEach(([ser, arr]) => {
+          lines.push(`・${ser}${t.missingJoin}${arr.join(t.missingSep)}`);
+        });
+      });
+
+      const ta = document.createElement('textarea');
+      ta.value = lines.join('\n');
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(t.toastCopiedMissing(missing.length));
+      } catch (e) {
+        showToast('Copy failed');
+      }
+      document.body.removeChild(ta);
+    }
+
+    // 驗證彈窗控制
+    function openAuthModal() {
+      document.getElementById('auth-error-box').classList.add('hidden');
+      const modal = document.getElementById('auth-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeAuthModal() {
+      const modal = document.getElementById('auth-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function switchAuthTab(mode) {
+      authTab = mode;
+      const t = tr();
+      const tabL = document.getElementById('tab-auth-login');
+      const tabR = document.getElementById('tab-auth-register');
+      const subBtn = document.getElementById('btn-email-submit');
+      document.getElementById('auth-error-box').classList.add('hidden');
+
+      if (mode === 'login') {
+        tabL.className = 'py-1.5 rounded-lg bg-white text-slate-900 shadow-2xs transition cursor-pointer';
+        tabR.className = 'py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition cursor-pointer';
+        subBtn.textContent = t.submitLogin;
+      } else {
+        tabR.className = 'py-1.5 rounded-lg bg-white text-slate-900 shadow-2xs transition cursor-pointer';
+        tabL.className = 'py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition cursor-pointer';
+        subBtn.textContent = t.submitRegister;
+      }
+    }
+
+    // 新增 / 編輯彈窗控制
+    function openAddModal() {
+      if (!currentUser) return;
+      const t = tr();
+      document.getElementById('ui-item-modal-title').textContent = t.modalAddTitle;
+      document.getElementById('field-id').value = '';
+      document.getElementById('field-category').value = filters.category !== 'all' ? filters.category : 'badge';
+      document.getElementById('field-member').value = filters.member !== 'all' ? filters.member : 'tomori';
+      document.getElementById('field-series').value = items[0] ? getSeriesName(items[0]) : '';
+      document.getElementById('field-release').value = new Date().toISOString().slice(0, 7);
+      document.getElementById('field-variant').value = '';
+      document.getElementById('field-status').value = 'missing';
+      document.getElementById('field-count').value = 0;
+      document.getElementById('field-official-url').value = '';
+      document.getElementById('field-image-file').value = '';
+      document.getElementById('field-image-url').value = '';
+      document.getElementById('field-note').value = '';
+      modalImageData = '';
+      refreshModalPreview('');
+
+      document.getElementById('btn-delete-item').classList.add('hidden');
+      const modal = document.getElementById('item-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function openEditModal(id) {
+      if (!currentUser) return;
+      const item = items.find(i => i.id === id);
+      if (!item) return;
+
+      const t = tr();
+      document.getElementById('ui-item-modal-title').textContent = t.modalEditTitle;
+      document.getElementById('field-id').value = item.id;
+      document.getElementById('field-category').value = item.category;
+      document.getElementById('field-member').value = item.member;
+      document.getElementById('field-series').value = getSeriesName(item);
+      document.getElementById('field-release').value = item.releaseDate || '';
+      document.getElementById('field-variant').value = getVariantName(item);
+      document.getElementById('field-status').value = item.status;
+      document.getElementById('field-count').value = item.count ?? (item.status === 'owned' ? 1 : 0);
+      document.getElementById('field-official-url').value = item.officialUrl || '';
+      document.getElementById('field-image-file').value = '';
+      document.getElementById('field-image-url').value = item.image && !item.image.startsWith('data:') ? item.image : '';
+      document.getElementById('field-note').value = item.note || '';
+
+      modalImageData = item.image || '';
+      refreshModalPreview(modalImageData);
+
+      document.getElementById('btn-delete-item').classList.remove('hidden');
+      const modal = document.getElementById('item-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeItemModal() {
+      const modal = document.getElementById('item-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function refreshModalPreview(src) {
+      const box = document.getElementById('modal-image-preview');
+      const clr = document.getElementById('btn-clear-image');
+      if (src) {
+        box.innerHTML = `<img src="${escapeHtml(src)}" class="w-full h-full object-cover" />`;
+        clr.classList.remove('hidden');
+      } else {
+        box.textContent = tr().defaultIconText;
+        clr.classList.add('hidden');
+      }
+    }
+
+    function compressImage(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = e => {
+          const img = new Image();
+          img.onload = () => {
+            const maxDim = 300;
+            let w = img.width;
+            let h = img.height;
+            if (w > maxDim || h > maxDim) {
+              if (w > h) {
+                h = Math.round((h * maxDim) / w);
+                w = maxDim;
+              } else {
+                w = Math.round((w * maxDim) / h);
+                h = maxDim;
+              }
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+            resolve(canvas.toDataURL('image/jpeg', 0.82));
+          };
+          img.onerror = reject;
+          img.src = e.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function exportJSON() {
+      const blob = new Blob([JSON.stringify(items, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `mygo_merch_catalog_${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('已匯出個人圖鑑 JSON 備份檔');
+    }
+
+    function importJSON(file) {
+      if (!currentUser) return;
+      const reader = new FileReader();
+      reader.onload = async e => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (!Array.isArray(parsed)) throw new Error('Invalid JSON');
+          items = parsed.map((it, idx) => ({
+            id: it.id || `mygo-${Date.now()}-${idx}`,
+            category: CATEGORY_MAP[it.category] ? it.category : 'other',
+            member: MEMBER_MAP[it.member] ? it.member : 'group',
+            series: it.series || '未分類系列',
+            releaseDate: it.releaseDate || '',
+            variant: it.variant || '一般款',
+            officialUrl: it.officialUrl || 'https://bang-dream.com/goods',
+            status: ['owned', 'preordered', 'missing'].includes(it.status) ? it.status : 'missing',
+            count: Number(it.count) || 0,
+            image: it.image || '',
+            note: it.note || ''
+          }));
+          renderAll();
+          await persistPersonalData();
+          showToast(`成功匯入 ${items.length} 件周邊並儲存！`);
+        } catch (err) {
+          showToast('匯入失敗：JSON 檔案格式不正確');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    // =========================================================================
+    // 9. DOMContentLoaded 立即啟動（0ms 渲染，絕無卡死）
+    // =========================================================================
+    document.addEventListener('DOMContentLoaded', () => {
+      // 1. 立即套用語言與渲染完整公開圖鑑
+      document.documentElement.lang = currentLang === 'zh' ? 'zh-Hant' : currentLang;
+      updateStaticLabels();
+
+      // 若之前已透過快速登入過，立即還原個人進度
+      const savedDemoUser = localStorage.getItem(STORAGE_KEYS.DEMO_USER);
+      if (savedDemoUser) {
+        try {
+          activatePersonalSession(JSON.parse(savedDemoUser));
+        } catch (e) {
+          updateModeUI();
+          renderAll();
+        }
+      } else {
+        updateModeUI();
+        renderAll();
+      }
+
+      // 2. 背景非同步安全啟動 Firebase（不阻擋畫面）
+      initFirebaseInBackground();
+
+      // 3. 語言切換綁定
+      document.querySelectorAll('.lang-btn').forEach(btn => {
+        btn.addEventListener('click', () => applyLanguage(btn.dataset.lang));
+      });
+
+      // 4. 驗證與登入事件綁定
+      document.getElementById('btn-open-auth').addEventListener('click', openAuthModal);
+      document.getElementById('btn-banner-login').addEventListener('click', openAuthModal);
+      document.getElementById('btn-close-auth').addEventListener('click', closeAuthModal);
+      document.getElementById('auth-modal').addEventListener('click', e => {
+        if (e.target.id === 'auth-modal') closeAuthModal();
+      });
+
+      document.getElementById('tab-auth-login').addEventListener('click', () => switchAuthTab('login'));
+      document.getElementById('tab-auth-register').addEventListener('click', () => switchAuthTab('register'));
+
+      // 快速本機帳號登入
+      document.getElementById('btn-quick-demo-login').addEventListener('click', () => {
+        activatePersonalSession({
+          uid: 'local-mygo-collector',
+          displayName: 'MyGO Collector',
+          email: '',
+          photoURL: '',
+          isDemo: true
+        });
+        closeAuthModal();
+        showToast('已進入個人收集模式！點擊卡片即可記錄收集狀態');
+      });
+
+      // Google 雲端登入
+      document.getElementById('btn-google-login').addEventListener('click', async () => {
+        const errBox = document.getElementById('auth-error-box');
+        errBox.classList.add('hidden');
+        if (!firebaseCtx) {
+          errBox.textContent = '目前尚未設定外部 Firebase Config，請先點擊上方「快速登入（本機即時存檔）」或貼入 Firebase 設定。';
+          errBox.classList.remove('hidden');
+          return;
+        }
+        try {
+          const provider = new firebaseCtx.fns.GoogleAuthProvider();
+          await firebaseCtx.fns.signInWithPopup(firebaseCtx.auth, provider);
+          closeAuthModal();
+          showToast('已透過 Google 帳號登入並同步圖鑑！');
+        } catch (err) {
+          errBox.textContent = `Google 登入未完成（${err.code || '已取消'}）`;
+          errBox.classList.remove('hidden');
+        }
+      });
+
+      // Email 雲端登入 / 註冊
+      document.getElementById('email-auth-form').addEventListener('submit', async e => {
+        e.preventDefault();
+        const errBox = document.getElementById('auth-error-box');
+        errBox.classList.add('hidden');
+        if (!firebaseCtx) {
+          errBox.textContent = '目前尚未設定外部 Firebase Config，請先使用上方「快速登入（本機即時存檔）」功能。';
+          errBox.classList.remove('hidden');
+          return;
+        }
+        const email = document.getElementById('auth-email').value.trim();
+        const password = document.getElementById('auth-password').value;
+        try {
+          if (authTab === 'login') {
+            await firebaseCtx.fns.signInWithEmailAndPassword(firebaseCtx.auth, email, password);
+            showToast('歡迎回來！已同步您的雲端圖鑑');
+          } else {
+            await firebaseCtx.fns.createUserWithEmailAndPassword(firebaseCtx.auth, email, password);
+            showToast('帳號建立成功！已初始化個人圖鑑');
+          }
+          closeAuthModal();
+        } catch (err) {
+          errBox.textContent = `驗證失敗：${err.code || '請確認帳號密碼'}`;
+          errBox.classList.remove('hidden');
+        }
+      });
+
+      document.getElementById('btn-logout').addEventListener('click', () => {
+        logoutSession();
+        showToast('已登出，切換回一般圖鑑瀏覽模式');
+      });
+
+      // 5. 詳情彈窗事件
+      document.getElementById('btn-close-detail').addEventListener('click', closeDetailModal);
+      document.getElementById('btn-detail-close-bottom').addEventListener('click', closeDetailModal);
+      document.getElementById('detail-modal').addEventListener('click', e => {
+        if (e.target.id === 'detail-modal') closeDetailModal();
+      });
+      document.getElementById('btn-detail-login').addEventListener('click', () => {
+        closeDetailModal();
+        openAuthModal();
+      });
+      document.getElementById('btn-detail-edit').addEventListener('click', () => {
+        const id = activeDetailId;
+        closeDetailModal();
+        if (id) openEditModal(id);
+      });
+
+      // 6. 篩選與檢視切換事件
+      document.querySelectorAll('.status-pill').forEach(btn => {
+        btn.addEventListener('click', () => {
+          filters.status = btn.dataset.status;
+          document.querySelectorAll('.status-pill').forEach(b => {
+            b.className = 'status-pill px-3 py-1.5 rounded-full text-xs sm:text-sm font-medium transition cursor-pointer bg-slate-100 text-slate-700 hover:bg-slate-200';
+          });
+          btn.className = 'status-pill px-3 py-1.5 rounded-full text-xs sm:text-sm font-medium transition cursor-pointer bg-[#3388BB] text-white';
+          renderCatalog();
+        });
+      });
+
+      document.getElementById('filter-series').addEventListener('change', e => {
+        filters.series = e.target.value;
+        if (currentUser) updateStats();
+        renderCatalog();
+      });
+
+      document.getElementById('filter-search').addEventListener('input', e => {
+        filters.search = e.target.value;
+        renderCatalog();
+      });
+
+      const btnGrouped = document.getElementById('view-grouped');
+      const btnFlat = document.getElementById('view-flat');
+      btnGrouped.addEventListener('click', () => {
+        filters.viewMode = 'grouped';
+        btnGrouped.className = 'px-2.5 py-1 rounded-lg text-xs font-medium bg-white text-slate-900 shadow-xs transition cursor-pointer';
+        btnFlat.className = 'px-2.5 py-1 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 transition cursor-pointer';
+        renderCatalog();
+      });
+      btnFlat.addEventListener('click', () => {
+        filters.viewMode = 'flat';
+        btnFlat.className = 'px-2.5 py-1 rounded-lg text-xs font-medium bg-white text-slate-900 shadow-xs transition cursor-pointer';
+        btnGrouped.className = 'px-2.5 py-1 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 transition cursor-pointer';
+        renderCatalog();
+      });
+
+      document.getElementById('btn-clear-filters').addEventListener('click', () => {
+        filters = {
+          category: 'all',
+          member: 'all',
+          series: 'all',
+          status: 'all',
+          search: '',
+          viewMode: filters.viewMode
+        };
+        document.getElementById('filter-search').value = '';
+        document.querySelectorAll('.status-pill').forEach((b, i) => {
+          b.className = i === 0
+            ? 'status-pill px-3 py-1.5 rounded-full text-xs sm:text-sm font-medium transition cursor-pointer bg-[#3388BB] text-white'
+            : 'status-pill px-3 py-1.5 rounded-full text-xs sm:text-sm font-medium transition cursor-pointer bg-slate-100 text-slate-700 hover:bg-slate-200';
+        });
+        renderAll();
+      });
+
+      // 7. 個人模式操作事件
+      document.getElementById('btn-open-add').addEventListener('click', openAddModal);
+      document.getElementById('btn-copy-missing').addEventListener('click', copyMissingList);
+      document.getElementById('btn-export-json').addEventListener('click', exportJSON);
+      document.getElementById('input-import-json').addEventListener('change', e => {
+        if (e.target.files?.[0]) {
+          importJSON(e.target.files[0]);
+          e.target.value = '';
+        }
+      });
+
+      // 8. 新增/編輯彈窗事件
+      document.getElementById('btn-close-item-modal').addEventListener('click', closeItemModal);
+      document.getElementById('btn-cancel-item-modal').addEventListener('click', closeItemModal);
+      document.getElementById('item-modal').addEventListener('click', e => {
+        if (e.target.id === 'item-modal') closeItemModal();
+      });
+
+      document.getElementById('field-status').addEventListener('change', e => {
+        const cInput = document.getElementById('field-count');
+        if (e.target.value === 'owned' && Number(cInput.value) === 0) cInput.value = 1;
+        else if (e.target.value === 'missing') cInput.value = 0;
+      });
+
+      document.getElementById('field-image-file').addEventListener('change', async e => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        try {
+          modalImageData = await compressImage(file);
+          document.getElementById('field-image-url').value = '';
+          refreshModalPreview(modalImageData);
+        } catch (err) {
+          showToast('圖片處理失敗');
+        }
+      });
+
+      document.getElementById('field-image-url').addEventListener('input', e => {
+        modalImageData = e.target.value.trim();
+        refreshModalPreview(modalImageData);
+      });
+
+      document.getElementById('btn-clear-image').addEventListener('click', () => {
+        modalImageData = '';
+        document.getElementById('field-image-file').value = '';
+        document.getElementById('field-image-url').value = '';
+        refreshModalPreview('');
+      });
+
+      document.getElementById('item-form').addEventListener('submit', async e => {
+        e.preventDefault();
+        if (!currentUser) return;
+        const editId = document.getElementById('field-id').value;
+        const prev = editId ? items.find(i => i.id === editId) : null;
+        const inSeries = document.getElementById('field-series').value.trim();
+        const inVariant = document.getElementById('field-variant').value.trim() || '一般款';
+
+        const payload = {
+          ...(prev || {}),
+          id: editId || `mygo-${Date.now()}`,
+          category: document.getElementById('field-category').value,
+          member: document.getElementById('field-member').value,
+          series: prev ? prev.series : inSeries,
+          ...(prev?.series_i18n ? { series_i18n: { ...prev.series_i18n, [currentLang]: inSeries } } : {}),
+          releaseDate: document.getElementById('field-release').value.trim(),
+          variant: prev ? prev.variant : inVariant,
+          ...(prev?.variant_i18n ? { variant_i18n: { ...prev.variant_i18n, [currentLang]: inVariant } } : {}),
+          officialUrl: document.getElementById('field-official-url').value.trim(),
+          status: document.getElementById('field-status').value,
+          count: Math.max(0, Number(document.getElementById('field-count').value) || 0),
+          image: modalImageData,
+          note: document.getElementById('field-note').value.trim()
+        };
+
+        if (editId) {
+          const idx = items.findIndex(i => i.id === editId);
+          if (idx !== -1) items[idx] = payload;
+          showToast('已更新周邊資料');
+        } else {
+          items.unshift(payload);
+          showToast('已新增周邊至圖鑑');
+        }
+
+        renderAll();
+        closeItemModal();
+        await persistPersonalData();
+      });
+
+      document.getElementById('btn-delete-item').addEventListener('click', async () => {
+        if (!currentUser) return;
+        const editId = document.getElementById('field-id').value;
+        if (!editId) return;
+        items = items.filter(i => i.id !== editId);
+        renderAll();
+        closeItemModal();
+        showToast('已刪除該周邊');
+        await persistPersonalData();
+      });
+    });
+  </script>
+</body>
+</html>
