@@ -10,8 +10,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+JP:wght@400;500;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet" />
   <style>
     html, body {
-      overflow-x: hidden;
-      max-width: 100%;
+      max-width: 100vw;
+      overflow-x: clip;
+      box-sizing: border-box;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
     }
 
     body {
@@ -68,13 +73,13 @@
     }
   </style>
 </head>
-<body class="min-h-screen pb-14 w-full max-w-full overflow-x-hidden">
+<body class="min-h-screen pb-14 w-full max-w-full min-w-0 box-border">
 
   <!-- 頂部自動隱藏固定導覽列（往下滑動平滑收起、往上滑動立刻恢復固定） -->
-  <header id="main-header" class="sticky top-0 z-40 w-full max-w-full bg-white/95 backdrop-blur-md border-b border-slate-200/85 shadow-2xs transition-transform duration-300 ease-out translate-y-0 will-change-transform">
-    <div class="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
+  <header id="main-header" class="sticky top-0 z-40 w-full max-w-full min-w-0 box-border bg-white/95 backdrop-blur-md border-b border-slate-200/85 shadow-2xs transition-transform duration-300 ease-out translate-y-0 will-change-transform">
+    <div class="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 min-w-0 box-border">
       <!-- 第一列：品牌標題（左）＋ 三語切換與個人帳號膠囊（右） -->
-      <div class="flex flex-wrap items-center justify-between gap-2.5 sm:gap-3 w-full max-w-full">
+      <div class="flex flex-wrap items-center justify-between gap-2.5 sm:gap-3 w-full max-w-full min-w-0">
         <!-- 左側：品牌標題 -->
         <div class="flex items-center gap-3 min-w-0 flex-1">
           <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-[#3388BB] to-[#2A9D8F] flex items-center justify-center text-white shadow-sm shrink-0">
@@ -84,7 +89,7 @@
             </svg>
           </div>
           <div class="min-w-0 flex-1">
-            <div class="flex items-center gap-2 flex-wrap">
+            <div class="flex items-center gap-2 flex-wrap min-w-0">
               <h1 id="ui-app-title" class="text-base sm:text-xl font-bold tracking-tight text-slate-900 truncate max-w-full">
                 MyGO!!!!! 周邊收集圖鑑
               </h1>
@@ -99,7 +104,7 @@
         </div>
 
         <!-- 右側：三語切換膠囊 ＋ 帳號控制膠囊（允許小螢幕自動換行並對齊右側） -->
-        <div class="flex flex-wrap items-center justify-end gap-2 ml-auto max-w-full">
+        <div class="flex flex-wrap items-center justify-end gap-2 ml-auto max-w-full min-w-0">
           <!-- 三語切換膠囊（🌐 繁中 | 日本語 | EN） -->
           <div class="inline-flex items-center rounded-xl bg-slate-100 p-1 border border-slate-200/80 shrink-0" role="group" aria-label="Language Switcher">
             <span class="pl-1.5 pr-1 text-xs select-none" aria-hidden="true">🌐</span>
@@ -115,7 +120,7 @@
           </div>
 
           <!-- 帳號登入 / 已登入資訊膠囊 -->
-          <div id="auth-controls-wrapper" class="flex items-center shrink-0 max-w-full">
+          <div id="auth-controls-wrapper" class="flex items-center shrink-0 max-w-full min-w-0">
             <button
               id="btn-open-auth"
               type="button"
@@ -124,7 +129,7 @@
               <span id="ui-btn-login">登入 / 註冊</span>
             </button>
 
-            <div id="user-profile-pill" class="hidden items-center gap-2 sm:gap-2.5 bg-slate-50 border border-slate-200/90 rounded-2xl px-2.5 sm:px-3 py-1.5 shadow-2xs max-w-full">
+            <div id="user-profile-pill" class="hidden items-center gap-2 sm:gap-2.5 bg-slate-50 border border-slate-200/90 rounded-2xl px-2.5 sm:px-3 py-1.5 shadow-2xs max-w-full min-w-0">
               <div id="user-avatar" class="w-8 h-8 rounded-full bg-[#3388BB] text-white text-xs font-bold flex items-center justify-center overflow-hidden shrink-0 ring-1 ring-slate-200">
                 M
               </div>
@@ -148,43 +153,43 @@
       </div>
 
       <!-- 未登入公開圖鑑提示橫幅 -->
-      <div id="guest-banner" class="mt-3 pt-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-[#EAF6FC]/80 rounded-xl px-3.5 py-2.5 border border-[#3388BB]/20">
-        <div class="flex items-center gap-2 text-xs sm:text-sm text-slate-700">
-          <span class="text-base">🧭</span>
-          <span id="ui-guest-banner">目前為<strong>一般圖鑑瀏覽模式</strong>（全彩參考展示）— 登入帳號即可記錄已擁有、已預購與缺收狀態。</span>
+      <div id="guest-banner" class="mt-3 pt-2.5 w-full max-w-full min-w-0 box-border flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-[#EAF6FC]/80 rounded-xl px-3.5 py-2.5 border border-[#3388BB]/20">
+        <div class="flex items-center gap-2 text-xs sm:text-sm text-slate-700 min-w-0">
+          <span class="text-base shrink-0">🧭</span>
+          <span id="ui-guest-banner" class="min-w-0 break-words">目前為<strong>一般圖鑑瀏覽模式</strong>（全彩參考展示）— 登入帳號即可記錄已擁有、已預購與缺收狀態。</span>
         </div>
         <button
           id="btn-banner-login"
           type="button"
-          class="self-start sm:self-auto shrink-0 px-3 py-1 rounded-lg bg-[#3388BB] hover:bg-[#28729e] text-white text-xs font-semibold transition cursor-pointer"
+          class="self-start sm:self-auto shrink-0 px-3 py-1 rounded-lg bg-[#3388BB] hover:bg-[#28729e] text-white text-xs font-semibold transition cursor-pointer whitespace-nowrap"
         >
           立即登入紀錄 →
         </button>
       </div>
 
       <!-- 唯讀展示櫃模式橫幅 -->
-      <div id="showcase-banner" class="hidden mt-3 pt-2.5 flex-col sm:flex-row sm:items-center justify-between gap-2 bg-gradient-to-r from-[#3388BB]/15 via-[#2A9D8F]/15 to-[#3388BB]/10 rounded-xl px-4 py-3 border border-[#3388BB]/30">
-        <div class="space-y-0.5">
-          <div class="flex items-center gap-2 flex-wrap">
-            <span class="px-2 py-0.5 rounded-md bg-[#3388BB] text-white text-[11px] font-bold">SHOWCASE</span>
-            <span id="ui-showcase-title" class="text-xs sm:text-sm font-bold text-slate-900">正在瀏覽 MyGO Fan 的 MyGO!!!!! 收藏展示櫃（唯讀模式）</span>
+      <div id="showcase-banner" class="hidden mt-3 pt-2.5 w-full max-w-full min-w-0 box-border flex-col sm:flex-row sm:items-center justify-between gap-2 bg-gradient-to-r from-[#3388BB]/15 via-[#2A9D8F]/15 to-[#3388BB]/10 rounded-xl px-4 py-3 border border-[#3388BB]/30">
+        <div class="space-y-0.5 min-w-0">
+          <div class="flex items-center gap-2 flex-wrap min-w-0">
+            <span class="px-2 py-0.5 rounded-md bg-[#3388BB] text-white text-[11px] font-bold shrink-0">SHOWCASE</span>
+            <span id="ui-showcase-title" class="text-xs sm:text-sm font-bold text-slate-900 break-words">正在瀏覽 MyGO Fan 的 MyGO!!!!! 收藏展示櫃（唯讀模式）</span>
           </div>
-          <p id="ui-showcase-bio" class="text-xs text-slate-600 hidden"></p>
+          <p id="ui-showcase-bio" class="text-xs text-slate-600 hidden break-words"></p>
         </div>
         <button
           id="btn-exit-showcase"
           type="button"
-          class="self-start sm:self-auto shrink-0 px-3.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition cursor-pointer"
+          class="self-start sm:self-auto shrink-0 px-3.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition cursor-pointer whitespace-nowrap"
         >
           返回我的圖鑑
         </button>
       </div>
 
       <!-- 已登入／展示櫃收集進度儀表板 ＋ 獨立功能操作列 -->
-      <div id="personal-progress-bar" class="hidden mt-3 pt-3 border-t border-slate-100 space-y-3">
-        <!-- 獨立功能按鈕列（不與頂部帳號欄互相擠壓） -->
-        <div id="personal-toolbar" class="hidden flex-wrap items-center justify-between gap-2">
-          <div class="flex flex-wrap items-center gap-2">
+      <div id="personal-progress-bar" class="hidden mt-3 pt-3 border-t border-slate-100 space-y-3 w-full max-w-full min-w-0 box-border">
+        <!-- 獨立功能按鈕列（強制自動換行避免撐寬） -->
+        <div id="personal-toolbar" class="hidden flex-wrap items-center justify-between gap-2 w-full max-w-full min-w-0">
+          <div class="flex flex-wrap items-center gap-2 max-w-full">
             <button
               id="btn-open-add"
               type="button"
@@ -202,7 +207,7 @@
             </button>
           </div>
 
-          <div class="flex flex-wrap items-center gap-2">
+          <div class="flex flex-wrap items-center gap-2 max-w-full">
             <button
               id="btn-open-png"
               type="button"
@@ -222,13 +227,13 @@
         </div>
 
         <!-- 收集率統計與進度條 -->
-        <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-center">
-          <div class="md:col-span-6 flex flex-wrap items-center gap-3 sm:gap-4 text-xs sm:text-sm">
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-center w-full max-w-full min-w-0">
+          <div class="md:col-span-6 flex flex-wrap items-center gap-3 sm:gap-4 text-xs sm:text-sm min-w-0">
             <div class="font-medium text-slate-700">
               <span id="ui-progress-label">總收集進度：</span>
               <span id="ui-stat-summary" class="font-bold text-slate-900">已收 0 / 0 件・0.0%</span>
             </div>
-            <div class="flex items-center gap-3 text-xs">
+            <div class="flex flex-wrap items-center gap-3 text-xs">
               <span class="inline-flex items-center gap-1 text-emerald-700 font-medium">
                 <span class="w-2 h-2 rounded-full bg-emerald-500"></span><span id="ui-stat-owned-label">已擁有</span> <strong id="stat-owned">0</strong>
               </span>
@@ -241,82 +246,84 @@
             </div>
           </div>
 
-          <div class="md:col-span-6 flex items-center gap-3">
-            <div class="flex-1 h-2.5 bg-slate-100 rounded-full overflow-hidden flex border border-slate-200/70">
+          <div class="md:col-span-6 flex items-center gap-3 min-w-0">
+            <div class="flex-1 h-2.5 bg-slate-100 rounded-full overflow-hidden flex border border-slate-200/70 min-w-0">
               <div id="bar-owned" class="bg-gradient-to-r from-[#3388BB] to-[#2A9D8F] h-full transition-all duration-300" style="width: 0%"></div>
               <div id="bar-preordered" class="bg-amber-400 h-full transition-all duration-300" style="width: 0%"></div>
             </div>
-            <span id="stat-percent" class="text-xs sm:text-sm font-bold text-[#3388BB] min-w-[48px] text-right">0.0%</span>
+            <span id="stat-percent" class="text-xs sm:text-sm font-bold text-[#3388BB] min-w-[48px] text-right shrink-0">0.0%</span>
           </div>
         </div>
       </div>
     </div>
 
-    <!-- 官方網站與周邊傳送門捷徑列 -->
-    <div class="w-full max-w-full bg-[#EAF6FC]/65 border-t border-[#3388BB]/15">
-      <div class="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-1.5 flex items-center gap-2 overflow-x-auto no-scrollbar flex-nowrap">
-        <span class="shrink-0 text-[11px] font-bold text-[#3388BB] flex items-center gap-1 pr-1">
-          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-            <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
-            <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
-          </svg>
-          <span id="ui-official-portal">官方傳送門：</span>
-        </span>
-        <div id="header-official-links" class="flex items-center gap-1.5 shrink-0 pr-6"></div>
+    <!-- 官方網站與周邊傳送門捷徑列（獨立橫向滾動容器 + 右側充足安全緩衝） -->
+    <div class="w-full max-w-full min-w-0 box-border bg-[#EAF6FC]/65 border-t border-[#3388BB]/15">
+      <div class="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 min-w-0 box-border">
+        <div class="w-full max-w-full overflow-x-auto no-scrollbar py-1.5 flex items-center gap-2 flex-nowrap">
+          <span class="shrink-0 whitespace-nowrap text-[11px] font-bold text-[#3388BB] flex items-center gap-1 pr-1">
+            <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+              <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+            </svg>
+            <span id="ui-official-portal">官方傳送門：</span>
+          </span>
+          <div id="header-official-links" class="flex items-center gap-1.5 shrink-0 pr-8"></div>
+        </div>
       </div>
     </div>
 
-    <!-- 周邊品類水平分頁標籤（支援順暢橫向滑動且右側保留安全緩衝避免裁切） -->
-    <div class="w-full max-w-full bg-slate-50/90 border-t border-slate-200/70">
-      <div class="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div id="category-tabs" class="w-full flex items-center gap-1.5 overflow-x-auto no-scrollbar flex-nowrap py-2 pr-6"></div>
+    <!-- 周邊品類水平分頁標籤（獨立橫向滾動容器 + 右側充足留白 pr-8 防止裁切） -->
+    <div class="w-full max-w-full min-w-0 box-border bg-slate-50/90 border-t border-slate-200/70">
+      <div class="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 min-w-0 box-border">
+        <div id="category-tabs" class="w-full max-w-full overflow-x-auto no-scrollbar flex items-center gap-1.5 flex-nowrap py-2 pr-8"></div>
       </div>
     </div>
   </header>
 
   <!-- 主內容區 -->
-  <main class="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-5">
+  <main class="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-5 min-w-0 box-border">
     <!-- 篩選控制列 -->
-    <section id="filter-panel" class="bg-white rounded-2xl border border-slate-200/90 p-4 shadow-xs mb-6 space-y-3.5">
+    <section id="filter-panel" class="w-full max-w-full min-w-0 box-border bg-white rounded-2xl border border-slate-200/90 p-4 shadow-xs mb-6 space-y-3.5">
       <!-- 成員篩選 -->
-      <div class="flex flex-wrap items-center gap-2">
-        <span id="ui-member-filter-label" class="text-xs font-semibold text-slate-500 mr-1">成員篩選：</span>
-        <div id="member-filter-group" class="flex flex-wrap items-center gap-1.5"></div>
+      <div class="flex flex-wrap items-center gap-2 w-full max-w-full min-w-0">
+        <span id="ui-member-filter-label" class="text-xs font-semibold text-slate-500 mr-1 shrink-0">成員篩選：</span>
+        <div id="member-filter-group" class="flex flex-wrap items-center gap-2 max-w-full min-w-0"></div>
       </div>
 
       <!-- 狀態篩選 + 系列下拉 + 搜尋框 + 檢視模式 -->
-      <div class="pt-3 border-t border-slate-100 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+      <div class="pt-3 border-t border-slate-100 flex flex-col lg:flex-row lg:items-center justify-between gap-3 w-full max-w-full min-w-0">
         <!-- 已登入／展示櫃狀態膠囊 -->
-        <div id="status-filter-wrapper" class="hidden flex-wrap items-center gap-1.5">
-          <button id="pill-status-all" data-status="all" type="button" class="status-pill px-3 py-1.5 rounded-full text-xs sm:text-sm font-medium transition cursor-pointer bg-[#3388BB] text-white">
+        <div id="status-filter-wrapper" class="hidden flex-wrap items-center gap-1.5 max-w-full min-w-0">
+          <button id="pill-status-all" data-status="all" type="button" class="status-pill px-3 py-1.5 rounded-full text-xs sm:text-sm font-medium transition cursor-pointer bg-[#3388BB] text-white whitespace-nowrap">
             全部狀態
           </button>
-          <button id="pill-status-missing" data-status="missing" type="button" class="status-pill px-3 py-1.5 rounded-full text-xs sm:text-sm font-medium transition cursor-pointer bg-slate-100 text-slate-700 hover:bg-slate-200">
+          <button id="pill-status-missing" data-status="missing" type="button" class="status-pill px-3 py-1.5 rounded-full text-xs sm:text-sm font-medium transition cursor-pointer bg-slate-100 text-slate-700 hover:bg-slate-200 whitespace-nowrap">
             只看未擁有 (缺收)
           </button>
-          <button id="pill-status-owned" data-status="owned" type="button" class="status-pill px-3 py-1.5 rounded-full text-xs sm:text-sm font-medium transition cursor-pointer bg-slate-100 text-slate-700 hover:bg-slate-200">
+          <button id="pill-status-owned" data-status="owned" type="button" class="status-pill px-3 py-1.5 rounded-full text-xs sm:text-sm font-medium transition cursor-pointer bg-slate-100 text-slate-700 hover:bg-slate-200 whitespace-nowrap">
             已擁有
           </button>
-          <button id="pill-status-preordered" data-status="preordered" type="button" class="status-pill px-3 py-1.5 rounded-full text-xs sm:text-sm font-medium transition cursor-pointer bg-slate-100 text-slate-700 hover:bg-slate-200">
+          <button id="pill-status-preordered" data-status="preordered" type="button" class="status-pill px-3 py-1.5 rounded-full text-xs sm:text-sm font-medium transition cursor-pointer bg-slate-100 text-slate-700 hover:bg-slate-200 whitespace-nowrap">
             已預購
           </button>
         </div>
 
         <!-- 未登入提示文字 -->
-        <div id="public-filter-hint" class="text-xs text-slate-500 flex items-center gap-1.5">
-          <span id="ui-public-hint">💡 點擊任一周邊卡片可查看發售細節與前往官方商品頁</span>
+        <div id="public-filter-hint" class="text-xs text-slate-500 flex items-center gap-1.5 min-w-0">
+          <span id="ui-public-hint" class="break-words">💡 點擊任一周邊卡片可查看發售細節與前往官方商品頁</span>
         </div>
 
         <!-- 系列選單、搜尋框與檢視切換 -->
-        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 lg:ml-auto">
+        <div class="flex flex-wrap sm:flex-nowrap items-center gap-2.5 w-full lg:w-auto lg:ml-auto min-w-0">
           <select
             id="filter-series"
-            class="rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs sm:text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#3388BB] focus:bg-white max-w-full sm:max-w-[240px]"
+            class="rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs sm:text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#3388BB] focus:bg-white w-full sm:w-auto sm:max-w-[230px] min-w-0 truncate"
           >
             <option value="all">全部系列／活動</option>
           </select>
 
-          <div class="relative flex-1 sm:w-56">
+          <div class="relative flex-1 min-w-[180px] w-full sm:w-auto">
             <input
               id="filter-search"
               type="text"
@@ -327,10 +334,10 @@
           </div>
 
           <div class="inline-flex rounded-xl bg-slate-100 p-1 self-start sm:self-auto shrink-0">
-            <button id="view-grouped" type="button" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-white text-slate-900 shadow-xs transition cursor-pointer">
+            <button id="view-grouped" type="button" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-white text-slate-900 shadow-xs transition cursor-pointer whitespace-nowrap">
               依系列分組
             </button>
-            <button id="view-flat" type="button" class="px-2.5 py-1 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 transition cursor-pointer">
+            <button id="view-flat" type="button" class="px-2.5 py-1 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 transition cursor-pointer whitespace-nowrap">
               全部網格
             </button>
           </div>
@@ -339,12 +346,10 @@
     </section>
 
     <!-- 圖鑑網格展示區（0ms 立即渲染，絕不阻塞） -->
-    <div id="catalog-container" class="space-y-6 mode-public"></div>
+    <div id="catalog-container" class="w-full max-w-full min-w-0 box-border space-y-6 mode-public"></div>
 
     <!-- 空狀態提示 -->
-    <div id="empty-state" class="hidden bg-white rounded-2xl border border-slate-200 p-12 text-center">
-      <div class="text-4xl mb-3">🧭</div>
-      <h3 id="ui-empty-title" class="text-base font-bold text-slate-800">找不到符合條件的 MyGO!!!!! 周邊</h3>
+    <div id="empty-state" class="hidden w-full max-w-full min-w-0 box-border bg-white rounded-2xl border border-slate-200 p-12 text-center">
       <p id="ui-empty-subtitle" class="text-sm text-slate-500 mt-1">可以試著切換其他品類、成員或系列篩選條件。</p>
       <button id="btn-clear-filters" type="button" class="mt-4 px-4 py-2 rounded-xl bg-[#3388BB]/10 text-[#3388BB] text-sm font-semibold hover:bg-[#3388BB]/20 transition cursor-pointer">
         清除所有篩選條件
@@ -1947,7 +1952,7 @@
             href="${escapeHtml(link.url)}"
             target="_blank"
             rel="noopener noreferrer"
-            class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white hover:bg-[#3388BB] text-slate-700 hover:text-white border border-slate-200/90 hover:border-[#3388BB] text-[11px] font-medium shadow-2xs transition"
+            class="shrink-0 whitespace-nowrap inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white hover:bg-[#3388BB] text-slate-700 hover:text-white border border-slate-200/90 hover:border-[#3388BB] text-[11px] font-medium shadow-2xs transition"
           >
             ${link.icon}
             <span>${escapeHtml(label)}</span>
@@ -2081,7 +2086,7 @@
           <button
             type="button"
             data-cat="${cat.id}"
-            class="cat-tab shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition cursor-pointer ${
+            class="cat-tab shrink-0 whitespace-nowrap inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition cursor-pointer ${
               active ? 'bg-[#3388BB] text-white shadow-xs' : 'bg-white text-slate-600 hover:bg-slate-100 border border-slate-200/80'
             }"
           >
