@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MyGO!!!!! 周邊收集圖鑑 (MyGO!!!!! Merch Catalog)</title>
+  <title>MyGO!!!!! 周邊收集圖鑑 | MyGO!!!!! Goods Catalog</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+JP:wght@400;500;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet" />
   <style>
     body {
       font-family: 'Inter', 'Noto Sans TC', 'Noto Sans JP', sans-serif;
@@ -15,7 +15,6 @@
       color: #0f172a;
     }
 
-    /* 隱藏橫向捲軸但保留滑動功能 */
     .no-scrollbar::-webkit-scrollbar {
       display: none;
     }
@@ -24,7 +23,6 @@
       scrollbar-width: none;
     }
 
-    /* 卡片與視覺外框互動動畫 */
     .merch-visual {
       transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.25s ease, opacity 0.25s ease, box-shadow 0.25s ease;
     }
@@ -32,19 +30,19 @@
       transform: translateY(-2px) scale(1.02);
     }
 
-    /* 未登入一般公開圖鑑模式：全部全彩呈現 */
+    /* 公開瀏覽模式：全部全彩呈現 */
     .mode-public .merch-visual {
       filter: none;
       opacity: 1;
     }
 
-    /* 已登入個人模式：未擁有為灰階半透明，已擁有與已預購為全彩 */
+    /* 個人追蹤／展示模式：未擁有為全灰階半透明 */
     .mode-personal .status-missing .merch-visual {
-      filter: grayscale(88%) brightness(0.95);
-      opacity: 0.56;
+      filter: grayscale(100%);
+      opacity: 0.55;
     }
     .mode-personal .status-missing:hover .merch-visual {
-      filter: grayscale(35%) brightness(1);
+      filter: grayscale(35%);
       opacity: 0.88;
     }
     .mode-personal .status-owned .merch-visual,
@@ -55,7 +53,7 @@
 
     /* 隱藏閃徽 / 限定特典微光質感 */
     .holo-glint {
-      background: linear-gradient(125deg, rgba(255,255,255,0) 25%, rgba(255,255,255,0.5) 48%, rgba(119,187,221,0.28) 54%, rgba(255,255,255,0) 75%);
+      background: linear-gradient(125deg, rgba(255,255,255,0) 25%, rgba(255,255,255,0.52) 48%, rgba(119,187,221,0.3) 54%, rgba(255,255,255,0) 75%);
       background-size: 220% 220%;
       animation: holoShimmer 4.5s ease-in-out infinite;
     }
@@ -95,8 +93,9 @@
             </div>
           </div>
 
-          <!-- 三語切換膠囊（繁中 | 日本語 | EN） -->
+          <!-- 三語切換膠囊（🌐 繁中 | 日本語 | EN） -->
           <div class="inline-flex items-center rounded-xl bg-slate-100 p-1 border border-slate-200/80 shrink-0" role="group" aria-label="Language Switcher">
+            <span class="pl-1.5 pr-1 text-xs select-none" aria-hidden="true">🌐</span>
             <button type="button" data-lang="zh" class="lang-btn px-2 py-1 rounded-lg text-[11px] sm:text-xs font-semibold transition cursor-pointer bg-white text-[#3388BB] shadow-2xs">
               繁中
             </button>
@@ -109,10 +108,10 @@
           </div>
         </div>
 
-        <!-- 右側：個人操作工具列與帳號控制 -->
+        <!-- 右側：個人工具列與帳號控制 -->
         <div class="flex flex-wrap items-center gap-2">
           <!-- 已登入專屬操作按鈕 -->
-          <div id="personal-toolbar" class="hidden flex-wrap items-center gap-2">
+          <div id="personal-toolbar" class="hidden flex-wrap items-center gap-1.5 sm:gap-2">
             <button
               id="btn-open-add"
               type="button"
@@ -122,11 +121,27 @@
             </button>
 
             <button
+              id="btn-open-png"
+              type="button"
+              class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-gradient-to-r from-[#2A9D8F] to-[#3388BB] hover:opacity-95 active:scale-95 text-white text-xs sm:text-sm font-semibold shadow-xs transition cursor-pointer"
+            >
+              <span id="ui-btn-export-png">🖼️ 匯出缺收圖 (PNG)</span>
+            </button>
+
+            <button
               id="btn-copy-missing"
               type="button"
-              class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs sm:text-sm font-medium transition cursor-pointer"
+              class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-medium transition cursor-pointer"
             >
               <span id="ui-btn-copy-missing">📋 複製缺收清單</span>
+            </button>
+
+            <button
+              id="btn-open-share"
+              type="button"
+              class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-[#EAF6FC] hover:bg-[#d7eef9] text-[#28729e] border border-[#3388BB]/25 text-xs font-semibold transition cursor-pointer"
+            >
+              <span id="ui-btn-share">🔗 分享展示網址</span>
             </button>
 
             <button
@@ -134,20 +149,20 @@
               type="button"
               class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-medium transition cursor-pointer"
             >
-              <span id="ui-btn-export">匯出</span>
+              <span id="ui-btn-export">匯出 JSON</span>
             </button>
 
             <label
               for="input-import-json"
               class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-medium transition cursor-pointer"
             >
-              <span id="ui-btn-import">匯入</span>
+              <span id="ui-btn-import">匯入 JSON</span>
               <input id="input-import-json" type="file" accept=".json,application/json" class="hidden" />
             </label>
           </div>
 
           <!-- 帳號登入 / 已登入資訊膠囊 -->
-          <div class="flex items-center gap-2 ml-auto lg:ml-0">
+          <div id="auth-controls-wrapper" class="flex items-center gap-2 ml-auto lg:ml-0">
             <button
               id="btn-open-auth"
               type="button"
@@ -163,7 +178,7 @@
               <div class="flex flex-col">
                 <span id="user-display-name" class="text-xs font-semibold text-slate-800 max-w-[115px] truncate">Collector</span>
                 <span id="ui-sync-status" class="text-[10px] text-emerald-600 font-medium">
-                  ☁️ 已儲存進度
+                  ☁️ 雲端已同步
                 </span>
               </div>
               <button
@@ -178,7 +193,7 @@
         </div>
       </div>
 
-      <!-- 未登入提示橫幅 -->
+      <!-- 未登入公開圖鑑提示橫幅 -->
       <div id="guest-banner" class="mt-3 pt-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-[#EAF6FC]/80 rounded-xl px-3.5 py-2.5 border border-[#3388BB]/20">
         <div class="flex items-center gap-2 text-xs sm:text-sm text-slate-700">
           <span class="text-base">🧭</span>
@@ -193,7 +208,25 @@
         </button>
       </div>
 
-      <!-- 已登入個人收集進度儀表板 -->
+      <!-- 唯讀展示櫃模式橫幅 -->
+      <div id="showcase-banner" class="hidden mt-3 pt-2.5 flex-col sm:flex-row sm:items-center justify-between gap-2 bg-gradient-to-r from-[#3388BB]/15 via-[#2A9D8F]/15 to-[#3388BB]/10 rounded-xl px-4 py-3 border border-[#3388BB]/30">
+        <div class="space-y-0.5">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="px-2 py-0.5 rounded-md bg-[#3388BB] text-white text-[11px] font-bold">SHOWCASE</span>
+            <span id="ui-showcase-title" class="text-xs sm:text-sm font-bold text-slate-900">正在瀏覽 MyGO Fan 的 MyGO!!!!! 收藏展示櫃（唯讀模式）</span>
+          </div>
+          <p id="ui-showcase-bio" class="text-xs text-slate-600 hidden"></p>
+        </div>
+        <button
+          id="btn-exit-showcase"
+          type="button"
+          class="self-start sm:self-auto shrink-0 px-3.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition cursor-pointer"
+        >
+          返回我的圖鑑
+        </button>
+      </div>
+
+      <!-- 已登入／展示櫃收集進度儀表板 -->
       <div id="personal-progress-bar" class="hidden mt-3.5 pt-3 border-t border-slate-100 grid grid-cols-1 md:grid-cols-12 gap-3 items-center">
         <div class="md:col-span-6 flex flex-wrap items-center gap-3 sm:gap-4 text-xs sm:text-sm">
           <div class="font-medium text-slate-700">
@@ -255,9 +288,9 @@
         <div id="member-filter-group" class="flex flex-wrap items-center gap-1.5"></div>
       </div>
 
-      <!-- 狀態篩選（已登入顯示）+ 系列下拉 + 搜尋框 + 檢視模式 -->
+      <!-- 狀態篩選 + 系列下拉 + 搜尋框 + 檢視模式 -->
       <div class="pt-3 border-t border-slate-100 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-        <!-- 已登入專屬狀態膠囊 -->
+        <!-- 已登入／展示櫃狀態膠囊 -->
         <div id="status-filter-wrapper" class="hidden flex-wrap items-center gap-1.5">
           <button id="pill-status-all" data-status="all" type="button" class="status-pill px-3 py-1.5 rounded-full text-xs sm:text-sm font-medium transition cursor-pointer bg-[#3388BB] text-white">
             全部狀態
@@ -309,7 +342,7 @@
       </div>
     </section>
 
-    <!-- 圖鑑網格展示區（0ms 立即渲染，不等待驗證阻塞） -->
+    <!-- 圖鑑網格展示區（0ms 立即渲染，絕不阻塞） -->
     <div id="catalog-container" class="space-y-6 mode-public"></div>
 
     <!-- 空狀態提示 -->
@@ -354,24 +387,8 @@
 
       <div class="p-6 space-y-4">
         <p id="ui-auth-desc" class="text-xs text-slate-500 leading-relaxed">
-          登入後即可開啟<strong>個人收集追蹤功能</strong>，標記已擁有、已預購與缺收品項，並自動儲存您的收集進度。
+          登入後即可開啟<strong>個人收集追蹤功能</strong>，標記已擁有、已預購與缺收品項，並自動同步至您的雲端帳號。
         </p>
-
-        <!-- 快速本機帳號體驗登入（無需外部設定即可立即使用） -->
-        <button
-          id="btn-quick-demo-login"
-          type="button"
-          class="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#3388BB] to-[#2A9D8F] hover:opacity-95 active:scale-[0.99] text-white text-sm font-semibold shadow-xs transition cursor-pointer"
-        >
-          <span>⚡</span>
-          <span id="ui-quick-login-btn">快速登入（本機即時存檔）</span>
-        </button>
-
-        <div class="relative flex items-center py-0.5">
-          <div class="flex-grow border-t border-slate-200"></div>
-          <span id="ui-cloud-auth-divider" class="shrink mx-3 text-[11px] text-slate-400">或使用雲端帳號跨裝置同步</span>
-          <div class="flex-grow border-t border-slate-200"></div>
-        </div>
 
         <!-- Google 一鍵登入 -->
         <button
@@ -388,7 +405,13 @@
           <span id="ui-google-login">使用 Google 帳號繼續</span>
         </button>
 
-        <!-- 登入 / 註冊分頁切換 -->
+        <div class="relative flex items-center py-0.5">
+          <div class="flex-grow border-t border-slate-200"></div>
+          <span id="ui-cloud-auth-divider" class="shrink mx-3 text-[11px] text-slate-400">或使用 Email 帳號登入 / 註冊</span>
+          <div class="flex-grow border-t border-slate-200"></div>
+        </div>
+
+        <!-- Email 登入 / 註冊切換 -->
         <div class="grid grid-cols-2 rounded-xl bg-slate-100 p-1 text-xs font-semibold">
           <button type="button" id="tab-auth-login" class="py-1.5 rounded-lg bg-white text-slate-900 shadow-2xs transition cursor-pointer">
             Email 登入
@@ -432,6 +455,17 @@
             登入並同步圖鑑
           </button>
         </form>
+
+        <div class="pt-1 border-t border-slate-100">
+          <button
+            id="btn-quick-demo-login"
+            type="button"
+            class="w-full flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-medium transition cursor-pointer"
+          >
+            <span>⚡</span>
+            <span id="ui-quick-login-btn">快速本機體驗模式 (僅儲存於此瀏覽器)</span>
+          </button>
+        </div>
       </div>
     </div>
   </div>
@@ -521,7 +555,7 @@
     </div>
   </div>
 
-  <!-- 3. 個人模式：新增 / 編輯周邊彈窗 -->
+  <!-- 3. 個人模式：新增 / 編輯周邊彈窗（含外部圖床網址與即時預覽） -->
   <div id="item-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
     <div class="bg-white rounded-2xl border border-slate-200 shadow-xl w-full max-w-lg max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between px-6 py-4 border-b border-slate-100">
@@ -616,36 +650,36 @@
           />
         </div>
 
-        <!-- 實物照片上傳區塊 -->
+        <!-- 外部圖床網址與圖片上傳區塊 -->
         <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 space-y-2.5">
           <div class="flex items-center justify-between">
-            <label id="ui-field-image" class="block text-xs font-semibold text-slate-700">實物圖片 / 官圖（選填）</label>
+            <label id="ui-field-image" class="block text-xs font-semibold text-slate-700">外部圖床網址 (https://...) 或本機圖片</label>
             <button type="button" id="btn-clear-image" class="text-xs text-rose-600 hover:underline hidden cursor-pointer">
               移除圖片（改用向量圖示）
             </button>
           </div>
 
           <div class="flex items-center gap-3">
-            <div id="modal-image-preview" class="w-16 h-16 rounded-xl bg-white shrink-0 overflow-hidden flex items-center justify-center text-xs text-slate-400 border border-slate-200">
+            <div id="modal-image-preview" class="w-16 h-16 rounded-xl bg-white shrink-0 overflow-hidden flex items-center justify-center text-[11px] text-slate-400 border border-slate-200 text-center p-1">
               預設圖示
             </div>
             <div class="flex-1 space-y-2">
               <input
+                id="field-image-url"
+                type="url"
+                placeholder="貼上外部圖床網址 (https://i.imgur.com/...)"
+                class="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-[#3388BB]"
+              />
+              <input
                 id="field-image-file"
                 type="file"
                 accept="image/*"
-                class="block w-full text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-medium file:bg-[#3388BB]/15 file:text-[#3388BB] hover:file:bg-[#3388BB]/25 cursor-pointer"
-              />
-              <input
-                id="field-image-url"
-                type="text"
-                placeholder="或貼上圖片網址 (https://...)"
-                class="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-[#3388BB]"
+                class="block w-full text-xs text-slate-600 file:mr-3 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-xs file:font-medium file:bg-[#3388BB]/15 file:text-[#3388BB] hover:file:bg-[#3388BB]/25 cursor-pointer"
               />
             </div>
           </div>
           <p id="ui-image-hint" class="text-[11px] text-slate-400">
-            上傳圖片會自動依原比例壓縮至 300px 以內；留空則自動顯示專屬向量圖示。
+            推薦貼上 Imgur / Postimages 圖床連結，手機與電腦登入雲端帳號皆可跨裝置同步顯示。
           </p>
         </div>
 
@@ -688,6 +722,174 @@
     </div>
   </div>
 
+  <!-- 4. 一鍵生成缺收一覽圖 (PNG) 彈窗 -->
+  <div id="png-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-xl w-full max-w-4xl max-h-[92vh] flex flex-col overflow-hidden">
+      <div class="flex items-center justify-between px-6 py-4 border-b border-slate-100 bg-gradient-to-r from-[#3388BB]/10 to-[#2A9D8F]/10 shrink-0">
+        <div class="flex items-center gap-2">
+          <span class="text-lg">🖼️</span>
+          <h2 id="ui-png-modal-title" class="text-base sm:text-lg font-bold text-slate-900">匯出缺收一覽圖（PNG 徵收 / 交換圖）</h2>
+        </div>
+        <button id="btn-close-png" type="button" class="w-8 h-8 rounded-full hover:bg-white/80 flex items-center justify-center text-slate-500 cursor-pointer">
+          ✕
+        </button>
+      </div>
+
+      <div class="p-5 overflow-y-auto grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <!-- 左側設定控制面板 -->
+        <div class="lg:col-span-4 space-y-4">
+          <div>
+            <label id="ui-png-title-label" class="block text-xs font-semibold text-slate-700 mb-1">圖片主標題</label>
+            <input
+              id="png-input-title"
+              type="text"
+              value="MyGO!!!!! 周邊徵收・交換清單"
+              class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#3388BB]"
+            />
+          </div>
+
+          <div>
+            <label id="ui-png-handle-label" class="block text-xs font-semibold text-slate-700 mb-1">聯絡帳號 / 暱稱（顯示於右上角）</label>
+            <input
+              id="png-input-handle"
+              type="text"
+              placeholder="例如：@HARUNO_RANA"
+              class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#3388BB]"
+            />
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label id="ui-png-cols-label" class="block text-xs font-semibold text-slate-700 mb-1">每排欄數</label>
+              <select id="png-select-cols" class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#3388BB]">
+                <option value="3">3 欄（大圖）</option>
+                <option value="4" selected>4 欄（標準）</option>
+                <option value="5">5 欄（緊湊）</option>
+              </select>
+            </div>
+
+            <div>
+              <label id="ui-png-theme-label" class="block text-xs font-semibold text-slate-700 mb-1">背景風格</label>
+              <select id="png-select-theme" class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#3388BB]">
+                <option value="light">MyGO 藍綠亮色</option>
+                <option value="dark">深夜質感深色</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80 text-xs text-slate-600 space-y-1">
+            <div id="png-item-count-info" class="font-semibold text-slate-800">目前包含 0 件缺收周邊</div>
+            <p id="ui-png-hint" class="text-[11px] text-slate-500">圖片依目前篩選器中的「未擁有」項目自動排版生成，可直接下載或貼上至 X (Twitter)。</p>
+          </div>
+
+          <div class="space-y-2 pt-1">
+            <button
+              id="btn-download-png"
+              type="button"
+              class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-[#3388BB] to-[#2A9D8F] hover:opacity-95 text-white text-sm font-semibold shadow-sm transition cursor-pointer flex items-center justify-center gap-2"
+            >
+              <span>⬇️</span>
+              <span id="ui-png-download-btn">下載 PNG 圖片</span>
+            </button>
+
+            <button
+              id="btn-copy-png-clipboard"
+              type="button"
+              class="w-full py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold shadow-xs transition cursor-pointer flex items-center justify-center gap-2"
+            >
+              <span>📋</span>
+              <span id="ui-png-copy-btn">複製圖片到剪貼簿</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 右側即時 Canvas 預覽 -->
+        <div class="lg:col-span-8 bg-slate-100 rounded-2xl border border-slate-200 p-3 flex items-center justify-center overflow-auto max-h-[65vh]">
+          <canvas id="missing-export-canvas" class="max-w-full h-auto rounded-xl shadow-md bg-white"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5. 唯讀展示網址分享彈窗 -->
+  <div id="share-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-xl w-full max-w-lg overflow-hidden">
+      <div class="flex items-center justify-between px-6 py-4 border-b border-slate-100 bg-gradient-to-r from-[#3388BB]/10 to-[#2A9D8F]/10">
+        <div class="flex items-center gap-2">
+          <span class="text-base">🔗</span>
+          <h2 id="ui-share-modal-title" class="text-base font-bold text-slate-900">分享唯讀收藏展示網址</h2>
+        </div>
+        <button id="btn-close-share" type="button" class="w-8 h-8 rounded-full hover:bg-white/80 flex items-center justify-center text-slate-500 cursor-pointer">
+          ✕
+        </button>
+      </div>
+
+      <div class="p-6 space-y-4">
+        <p id="ui-share-desc" class="text-xs text-slate-600 leading-relaxed">
+          產生專屬展示網址分享給同好！開啟此網址的人將進入<strong>唯讀展示模式</strong>，可檢視你的收集率與缺收清單，但無法修改任何資料。
+        </p>
+
+        <div class="space-y-3">
+          <div>
+            <label id="ui-share-nick-label" class="block text-xs font-semibold text-slate-700 mb-1">展示櫃暱稱</label>
+            <input
+              id="share-input-nickname"
+              type="text"
+              placeholder="例如：MyGO 收集家"
+              class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#3388BB]"
+            />
+          </div>
+
+          <div>
+            <label id="ui-share-bio-label" class="block text-xs font-semibold text-slate-700 mb-1">展示櫃簡介 / 交換說明（選填）</label>
+            <input
+              id="share-input-bio"
+              type="text"
+              placeholder="例如：主收樂奈與燈徽章，歡迎私訊交換！"
+              class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#3388BB]"
+            />
+          </div>
+        </div>
+
+        <div class="space-y-1.5">
+          <label id="ui-share-url-label" class="block text-xs font-semibold text-slate-700">專屬唯讀展示網址</label>
+          <div class="flex items-center gap-2">
+            <input
+              id="share-generated-url"
+              type="text"
+              readonly
+              class="flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-700 font-mono focus:outline-none"
+            />
+            <button
+              id="btn-copy-share-url"
+              type="button"
+              class="shrink-0 px-4 py-2 rounded-xl bg-[#3388BB] hover:bg-[#28729e] text-white text-xs sm:text-sm font-semibold shadow-xs transition cursor-pointer"
+            >
+              複製網址
+            </button>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between pt-2 border-t border-slate-100">
+          <button
+            id="btn-preview-showcase"
+            type="button"
+            class="text-xs font-semibold text-[#3388BB] hover:underline cursor-pointer"
+          >
+            👁️ 立即預覽唯讀展示效果
+          </button>
+          <button
+            id="btn-share-done"
+            type="button"
+            class="px-4 py-2 rounded-xl border border-slate-200 text-xs font-medium text-slate-600 hover:bg-slate-50 transition cursor-pointer"
+          >
+            完成
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- 輕量提示 Toast -->
   <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-opacity duration-200">
     <div id="toast-message" class="px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs sm:text-sm font-medium shadow-lg"></div>
@@ -695,49 +897,57 @@
 
   <script type="module">
     // =========================================================================
-    // [部署設定區] 上傳至 GitHub Pages 時，請將你的 Firebase 設定貼入下方物件：
+    // [已綁定 Firebase 專案設定] mygo-catalog
     // =========================================================================
-    const USER_FIREBASE_CONFIG = {
-    apiKey: "AIzaSyCtcFOavCszHwANeEbz3fDKC4WF9YH-OjA",
-    authDomain: "mygo-catalog.firebaseapp.com",
-    projectId: "mygo-catalog",
-    storageBucket: "mygo-catalog.firebasestorage.app",
-    messagingSenderId: "732608875115",
-    appId: "1:732608875115:web:1f3bfee6912e642a36ff2e",
-    measurementId: "G-X9TS4HYRZ9"
-  };
-
-    // =========================================================================
-    // 1. 多語系字典、官方傳送門、成員與品類設定
-    // =========================================================================
-    const STORAGE_KEYS = {
-      LANG: 'mygo_catalog_lang_v2',
-      DEMO_USER: 'mygo_catalog_demo_user_v2',
-      DEMO_ITEMS: 'mygo_catalog_demo_items_v2'
+    const firebaseConfig = {
+      apiKey: "AIzaSyCtcFOavCszHwANeEbz3fDKC4WF9YH-OjA",
+      authDomain: "mygo-catalog.firebaseapp.com",
+      projectId: "mygo-catalog",
+      storageBucket: "mygo-catalog.firebasestorage.app",
+      messagingSenderId: "732608875115",
+      appId: "1:732608875115:web:1f3bfee6912e642a36ff2e",
+      measurementId: "G-X9TS4HYRZ9"
     };
 
-    let currentLang = localStorage.getItem(STORAGE_KEYS.LANG) || 'zh';
-    if (!['zh', 'ja', 'en'].includes(currentLang)) currentLang = 'zh';
+    // =========================================================================
+    // 1. 多語系字典、官方傳送門、成員與 8 大周邊品類設定
+    // =========================================================================
+    const STORAGE_KEYS = {
+      MANUAL_LANG: 'mygo_manual_lang',
+      DEMO_USER: 'mygo_catalog_demo_user_v3',
+      DEMO_ITEMS: 'mygo_catalog_demo_items_v3',
+      SHOWCASE_META: 'mygo_catalog_showcase_meta_v3'
+    };
+
+    let currentLang = 'zh';
+    let isShowcaseMode = false;
+    let showcaseProfile = { nickname: 'MyGO Collector', bio: '' };
 
     const I18N = {
       zh: {
-        pageTitle: 'MyGO!!!!! 周邊收集圖鑑 (MyGO!!!!! Merch Catalog)',
+        pageTitle: 'MyGO!!!!! 周邊收集圖鑑 | MyGO!!!!! Goods Catalog',
         appTitle: 'MyGO!!!!! 周邊收集圖鑑',
         modePublic: '公開圖鑑模式',
         modePersonal: '個人收集圖鑑',
+        modeShowcase: '唯讀展示櫃',
         subtitlePublic: '瀏覽全系列官方周邊・登入後可標記擁有狀態並儲存進度',
-        subtitlePersonal: '點擊卡片切換「未擁有 → 已擁有 → 已預購」・自動儲存進度',
+        subtitlePersonal: '點擊卡片切換「未擁有 → 已擁有 → 已預購」・自動同步至雲端',
+        subtitleShowcase: '唯讀展示模式・檢視同好收藏進度與缺收清單',
         btnAdd: '＋ 新增周邊',
+        btnExportPng: '🖼️ 匯出缺收圖 (PNG)',
         btnCopyMissing: '📋 複製缺收清單',
-        btnExport: '匯出',
-        btnImport: '匯入',
+        btnShare: '🔗 分享展示網址',
+        btnExport: '匯出 JSON',
+        btnImport: '匯入 JSON',
         btnLogin: '登入 / 註冊',
         btnLogout: '登出',
-        syncLocal: '💾 本機已存檔',
+        syncLocal: '💾 本機體驗模式',
         syncCloud: '☁️ 雲端已同步',
-        syncSaving: '⏳ 儲存中...',
+        syncSaving: '⏳ 雲端同步中...',
         guestBanner: '目前為<strong>一般圖鑑瀏覽模式</strong>（全彩參考展示）— 登入帳號即可記錄已擁有、已預購與缺收狀態。',
         btnBannerLogin: '立即登入紀錄 →',
+        showcaseBannerFormat: (nick) => `正在瀏覽 ${nick} 的 MyGO!!!!! 收藏展示櫃（唯讀模式）`,
+        btnExitShowcase: '返回我的圖鑑',
         progressAll: '總收集進度：',
         progressFiltered: '篩選範圍進度：',
         summaryFormat: (o, t, p) => `已收 ${o} / ${t} 件・${p}%`,
@@ -766,7 +976,6 @@
         badgeOwned: '已擁有',
         badgePreordered: '已預購 / 運送中',
         badgeMissing: '未擁有 (缺收)',
-        badgeMissingShort: '缺',
         badgePreorderedShort: '預',
         editTooltip: '編輯周邊資料',
         detailTooltip: '查看周邊詳情與官方連結',
@@ -774,9 +983,9 @@
         footerBrand: "BanG Dream! It's MyGO!!!!! 官方資源與周邊傳送門",
         footerDisclaimer: '本工具為粉絲向個人周邊收集整理圖鑑，角色與商品版權均歸屬 ©BanG Dream! Project / Bushiroad Inc. 所有。',
         authTitle: '登入個人 MyGO!!!!! 圖鑑',
-        authDesc: '登入後即可開啟<strong>個人收集追蹤功能</strong>，標記已擁有、已預購與缺收品項，並自動儲存您的收集進度。',
-        quickLoginBtn: '快速登入（本機即時存檔）',
-        cloudDivider: '或使用雲端帳號跨裝置同步',
+        authDesc: '登入後即可開啟<strong>個人收集追蹤功能</strong>，標記已擁有、已預購與缺收品項，並自動同步至您的雲端帳號。',
+        quickLoginBtn: '⚡ 快速本機體驗模式 (僅儲存於此瀏覽器)',
+        cloudDivider: '或使用 Email 帳號登入 / 註冊',
         googleLogin: '使用 Google 帳號繼續',
         tabLogin: 'Email 登入',
         tabRegister: '註冊新帳號',
@@ -807,15 +1016,33 @@
         optPreordered: '已預購 / 運送中',
         fieldCount: '持有數量',
         fieldOfficialUrl: '官方商品頁面網址（選填）',
-        fieldImage: '實物圖片 / 官圖（選填）',
+        fieldImage: '外部圖床網址 (https://...) 或本機圖片',
         btnClearImage: '移除圖片（改用向量圖示）',
         defaultIconText: '預設圖示',
-        imageHint: '上傳圖片會自動依原比例壓縮至 300px 以內；留空則自動顯示專屬向量圖示。',
+        imageHint: '推薦貼上 Imgur / Postimages 圖床連結，手機與電腦登入雲端帳號皆可跨裝置同步顯示。',
         fieldNote: '個人備註（購入價格、交換意願、特典來源）',
         fieldNotePlaceholder: '選填備註...',
         btnDelete: '刪除此周邊',
         btnCancel: '取消',
         btnSave: '儲存變更',
+        pngModalTitle: '匯出缺收一覽圖（PNG 徵收 / 交換圖）',
+        pngTitleLabel: '圖片主標題',
+        pngDefaultTitle: 'MyGO!!!!! 周邊徵收・交換清單',
+        pngHandleLabel: '聯絡帳號 / 暱稱（顯示於右上角）',
+        pngColsLabel: '每排欄數',
+        pngThemeLabel: '背景風格',
+        pngCountFormat: (n) => `目前包含 ${n} 件缺收周邊`,
+        pngHint: '圖片依目前篩選器中的「未擁有」項目自動排版生成，可直接下載或貼上至 X (Twitter)。',
+        pngDownloadBtn: '下載 PNG 圖片',
+        pngCopyBtn: '複製圖片到剪貼簿',
+        shareModalTitle: '分享唯讀收藏展示網址',
+        shareDesc: '產生專屬展示網址分享給同好！開啟此網址的人將進入<strong>唯讀展示模式</strong>，可檢視你的收集率與缺收清單，但無法修改任何資料。',
+        shareNickLabel: '展示櫃暱稱',
+        shareBioLabel: '展示櫃簡介 / 交換說明（選填）',
+        shareUrlLabel: '專屬唯讀展示網址',
+        btnCopyShareUrl: '複製網址',
+        btnPreviewShowcase: '👁️ 立即預覽唯讀展示效果',
+        btnShareDone: '完成',
         toastOwned: (c, v) => `已擁有：${c}（${v}）`,
         toastPreordered: (c, v) => `已預購：${c}（${v}）`,
         toastMissing: (c, v) => `未擁有：${c}（${v}）`,
@@ -826,23 +1053,29 @@
         missingSep: '、'
       },
       ja: {
-        pageTitle: 'MyGO!!!!! グッズコレクション図鑑 (MyGO!!!!! Merch Catalog)',
+        pageTitle: 'MyGO!!!!! グッズコレクション図鑑 | MyGO!!!!! Goods Catalog',
         appTitle: 'MyGO!!!!! グッズコレクション図鑑',
         modePublic: '公開カタログモード',
         modePersonal: 'マイ図鑑モード',
-        subtitlePublic: '公式グッズ一覧を閲覧・ログインすると所持管理＆進捗保存が可能',
-        subtitlePersonal: 'カードをクリックして「未所持 → 所持済 → 予約済」を切替・自動保存',
+        modeShowcase: '閲覧専用ショーケース',
+        subtitlePublic: '公式グッズ一覧を閲覧・ログインすると所持管理＆クラウド同期が可能',
+        subtitlePersonal: 'カードをクリックして「未所持 → 所持済 → 予約済」を切替・自動同期',
+        subtitleShowcase: '閲覧専用モード・コレクション進捗と未所持グッズ一覧を表示中',
         btnAdd: '＋ グッズ追加',
+        btnExportPng: '🖼️ 未所持一覧画像 (PNG)',
         btnCopyMissing: '📋 未所持リストコピー',
-        btnExport: '書き出し',
-        btnImport: '読み込み',
+        btnShare: '🔗 共有URL発行',
+        btnExport: 'JSON書出',
+        btnImport: 'JSON読込',
         btnLogin: 'ログイン / 新規登録',
         btnLogout: 'ログアウト',
-        syncLocal: '💾 ローカル保存済',
+        syncLocal: '💾 ローカル体験モード',
         syncCloud: '☁️ クラウド同期済',
-        syncSaving: '⏳ 保存中...',
+        syncSaving: '⏳ クラウド同期中...',
         guestBanner: '現在は<strong>一般カタログ閲覧モード</strong>（フルカラー表示）です — ログインすると所持・予約・未所持を記録できます。',
         btnBannerLogin: 'ログインして記録する →',
+        showcaseBannerFormat: (nick) => `${nick} さんの MyGO!!!!! コレクションショーケース（閲覧専用）`,
+        btnExitShowcase: '自分の図鑑に戻る',
         progressAll: '総コンプ進捗：',
         progressFiltered: '絞り込み進捗：',
         summaryFormat: (o, t, p) => `所持 ${o} / ${t} 種・${p}%`,
@@ -871,7 +1104,6 @@
         badgeOwned: '所持済',
         badgePreordered: '予約済・発送待ち',
         badgeMissing: '未所持',
-        badgeMissingShort: '未',
         badgePreorderedShort: '予',
         editTooltip: 'グッズ情報を編集',
         detailTooltip: '詳細・公式ページを表示',
@@ -879,9 +1111,9 @@
         footerBrand: "BanG Dream! It's MyGO!!!!! 公式ポータル・グッズリンク",
         footerDisclaimer: '本サイトはファンによる個人コレクション整理用ツールです。著作権は ©BanG Dream! Project / Bushiroad Inc. に帰属します。',
         authTitle: 'マイ MyGO!!!!! 図鑑にログイン',
-        authDesc: 'ログインすると<strong>個人コレクション管理機能</strong>が有効になり、所持・予約・未所持データを自動保存できます。',
-        quickLoginBtn: 'クイックログイン（ブラウザ即時保存）',
-        cloudDivider: 'またはクラウドアカウントで同期',
+        authDesc: 'ログインすると<strong>個人コレクション管理機能</strong>が有効になり、所持・予約・未所持データをクラウドへ自動保存できます。',
+        quickLoginBtn: '⚡ クイックローカル体験（このブラウザのみ保存）',
+        cloudDivider: 'または Email でログイン / 新規登録',
         googleLogin: 'Google アカウントで続行',
         tabLogin: 'Email ログイン',
         tabRegister: '新規登録',
@@ -912,15 +1144,33 @@
         optPreordered: '予約済 / 発送待ち',
         fieldCount: '所持数',
         fieldOfficialUrl: '公式商品ページURL（任意）',
-        fieldImage: '実物写真 / 公式画像（任意）',
+        fieldImage: '外部画像URL (https://...) または画像ファイル',
         btnClearImage: '画像を削除（アイコン表示に戻す）',
         defaultIconText: '標準アイコン',
-        imageHint: 'アップロード画像は自動で300px以内に圧縮されます。',
+        imageHint: 'Imgur等の外部画像URLを設定すると、スマホとPC間で画像もクラウド同期されます。',
         fieldNote: '個人メモ（購入価格・交換条件・特典情報など）',
         fieldNotePlaceholder: '任意メモ...',
         btnDelete: 'このグッズを削除',
         btnCancel: 'キャンセル',
         btnSave: '変更を保存',
+        pngModalTitle: '未所持グッズ一覧画像（PNG 交換・買取募集用）',
+        pngTitleLabel: '画像タイトル',
+        pngDefaultTitle: '【交換・買取希望】MyGO!!!!! 未所持グッズ一覧',
+        pngHandleLabel: 'X (Twitter) ID・ニックネーム',
+        pngColsLabel: '1行の列数',
+        pngThemeLabel: '背景テーマ',
+        pngCountFormat: (n) => `現在 ${n} 点の未所持グッズを表示中`,
+        pngHint: '現在のフィルターで絞り込まれた「未所持」グッズを自動レイアウトします。Xへの投稿に便利です。',
+        pngDownloadBtn: 'PNG画像をダウンロード',
+        pngCopyBtn: '画像をクリップボードにコピー',
+        shareModalTitle: '閲覧専用ショーケースURLの共有',
+        shareDesc: '専用URLを発行してフォロワーに共有できます。URLを開いた人は<strong>閲覧専用モード</strong>になり、データの編集はできません。',
+        shareNickLabel: 'ショーケース表示名',
+        shareBioLabel: 'プロフィール・交換条件メモ（任意）',
+        shareUrlLabel: '閲覧専用共有URL',
+        btnCopyShareUrl: 'URLコピー',
+        btnPreviewShowcase: '👁️ 閲覧専用画面をプレビュー',
+        btnShareDone: '完了',
         toastOwned: (c, v) => `所持済：${c}（${v}）`,
         toastPreordered: (c, v) => `予約済：${c}（${v}）`,
         toastMissing: (c, v) => `未所持：${c}（${v}）`,
@@ -931,23 +1181,29 @@
         missingSep: '、'
       },
       en: {
-        pageTitle: 'MyGO!!!!! Merch & Badge Catalog',
-        appTitle: 'MyGO!!!!! Merch Catalog',
+        pageTitle: 'MyGO!!!!! Merch & Badge Catalog | MyGO!!!!! Goods Catalog',
+        appTitle: 'MyGO!!!!! Goods Catalog',
         modePublic: 'Public Catalog',
         modePersonal: 'Personal Tracker',
-        subtitlePublic: 'Browse official MyGO!!!!! merch • Sign in to track owned items & save progress',
-        subtitlePersonal: 'Click cards to cycle Missing → Owned → Preordered • Auto-saved',
+        modeShowcase: 'Read-Only Showcase',
+        subtitlePublic: 'Browse official MyGO!!!!! merch • Sign in to track owned items & sync to cloud',
+        subtitlePersonal: 'Click cards to cycle Missing → Owned → Preordered • Cloud synced',
+        subtitleShowcase: 'Read-Only Showcase Mode • Viewing collection progress & ISO list',
         btnAdd: '+ Add Merch',
+        btnExportPng: '🖼️ Export ISO PNG',
         btnCopyMissing: '📋 Copy ISO List',
-        btnExport: 'Export',
-        btnImport: 'Import',
+        btnShare: '🔗 Share Showcase',
+        btnExport: 'Export JSON',
+        btnImport: 'Import JSON',
         btnLogin: 'Sign In / Sign Up',
         btnLogout: 'Sign Out',
-        syncLocal: '💾 Saved Locally',
+        syncLocal: '💾 Local Demo Mode',
         syncCloud: '☁️ Cloud Synced',
-        syncSaving: '⏳ Saving...',
+        syncSaving: '⏳ Cloud Syncing...',
         guestBanner: 'You are in <strong>Public Reference Mode</strong> (full color) — Sign in to track Owned, Preordered, and Missing items.',
         btnBannerLogin: 'Sign In to Track →',
+        showcaseBannerFormat: (nick) => `Viewing ${nick}'s MyGO!!!!! Collection Showcase (Read-Only)`,
+        btnExitShowcase: 'Back to My Catalog',
         progressAll: 'Total Progress:',
         progressFiltered: 'Filtered Progress:',
         summaryFormat: (o, t, p) => `${o} / ${t} Collected • ${p}%`,
@@ -976,7 +1232,6 @@
         badgeOwned: 'Owned',
         badgePreordered: 'Preordered / In Transit',
         badgeMissing: 'Missing (ISO)',
-        badgeMissingShort: 'ISO',
         badgePreorderedShort: 'PRE',
         editTooltip: 'Edit item details',
         detailTooltip: 'View details & official link',
@@ -984,9 +1239,9 @@
         footerBrand: "BanG Dream! It's MyGO!!!!! Official Portal & Merch Links",
         footerDisclaimer: 'Fan-made personal collection tracker. All characters and merchandise ©BanG Dream! Project / Bushiroad Inc.',
         authTitle: 'Sign In to MyGO!!!!! Catalog',
-        authDesc: 'Sign in to unlock <strong>personal collection tracking</strong>, mark Owned/Preordered/Missing items, and save your progress.',
-        quickLoginBtn: 'Quick Sign In (Instant Browser Save)',
-        cloudDivider: 'or use Cloud Account for multi-device sync',
+        authDesc: 'Sign in to unlock <strong>personal collection tracking</strong>, mark Owned/Preordered/Missing items, and sync across devices.',
+        quickLoginBtn: '⚡ Quick Local Demo (Saved in this browser only)',
+        cloudDivider: 'or sign in / register with Email',
         googleLogin: 'Continue with Google',
         tabLogin: 'Email Sign In',
         tabRegister: 'Create Account',
@@ -1017,15 +1272,33 @@
         optPreordered: 'Preordered / In Transit',
         fieldCount: 'Owned Quantity',
         fieldOfficialUrl: 'Official Product URL (Optional)',
-        fieldImage: 'Photo / Official Image (Optional)',
+        fieldImage: 'External Image URL (https://...) or File',
         btnClearImage: 'Remove Image (Use Vector Icon)',
         defaultIconText: 'Default Icon',
-        imageHint: 'Uploaded images are auto-compressed to 300px; leave empty for custom vector icon.',
+        imageHint: 'Paste an external image host URL (e.g. Imgur) to sync custom thumbnails across all devices.',
         fieldNote: 'Personal Notes (Price, trade status, bonus info)',
         fieldNotePlaceholder: 'Optional notes...',
         btnDelete: 'Delete Item',
         btnCancel: 'Cancel',
         btnSave: 'Save Changes',
+        pngModalTitle: 'Export ISO / Wishlist Graphic (PNG)',
+        pngTitleLabel: 'Banner Title',
+        pngDefaultTitle: 'MyGO!!!!! Merch ISO / Trade List',
+        pngHandleLabel: 'Social Handle / Nickname',
+        pngColsLabel: 'Columns per Row',
+        pngThemeLabel: 'Color Theme',
+        pngCountFormat: (n) => `Includes ${n} missing items from current filter`,
+        pngHint: 'Automatically renders all filtered "Missing" items into a high-res PNG ready to post on X (Twitter).',
+        pngDownloadBtn: 'Download PNG Image',
+        pngCopyBtn: 'Copy Image to Clipboard',
+        shareModalTitle: 'Share Read-Only Showcase URL',
+        shareDesc: 'Generate a read-only link to share your collection progress with friends. Visitors can browse and filter but cannot edit your items.',
+        shareNickLabel: 'Showcase Nickname',
+        shareBioLabel: 'Showcase Bio / Trade Note (Optional)',
+        shareUrlLabel: 'Read-Only Showcase URL',
+        btnCopyShareUrl: 'Copy URL',
+        btnPreviewShowcase: '👁️ Preview Read-Only Showcase',
+        btnShareDone: 'Done',
         toastOwned: (c, v) => `Owned: ${c} (${v})`,
         toastPreordered: (c, v) => `Preordered: ${c} (${v})`,
         toastMissing: (c, v) => `Missing: ${c} (${v})`,
@@ -1049,7 +1322,7 @@
       {
         id: 'mygo',
         url: 'https://bang-dream.com/mygo',
-        label: { zh: 'MyGO!!!!! 專頁', ja: 'MyGO!!!!! 公式ページ', en: 'MyGO!!!!! Portal' },
+        label: { zh: 'MyGO!!!!! 專頁', ja: 'MyGO!!!!! 公式ページ', en: 'MyGO!!!!! Page' },
         icon: `<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15 9 22 12 15 15 12 22 9 15 2 12 9 9"/></svg>`
       },
       {
@@ -1066,8 +1339,8 @@
       },
       {
         id: 'bushiroad',
-        url: 'https://bushiroad-store.com/',
-        label: { zh: 'Bushiroad Store', ja: 'ブシロード オンライン', en: 'Bushiroad Store' },
+        url: 'https://bushiroad-store.com/collections/mygo',
+        label: { zh: 'Bushiroad Online Store', ja: 'ブシロード オンライン', en: 'Bushiroad Store' },
         icon: `<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>`
       },
       {
@@ -1090,25 +1363,26 @@
       { id: 'rana', labels: { zh: '要樂奈', ja: '要 楽奈', en: 'Rana Kaname' }, en: 'RANA', color: '#77DD77', dark: '#2F8F3D', light: '#EDFAEE' },
       { id: 'soyo', labels: { zh: '長崎爽世', ja: '長崎 そよ', en: 'Soyo Nagasaki' }, en: 'SOYO', color: '#FFDD88', dark: '#B8861B', light: '#FFF9E8' },
       { id: 'taki', labels: { zh: '椎名立希', ja: '椎名 立希', en: 'Taki Shiina' }, en: 'TAKI', color: '#7777AA', dark: '#48487A', light: '#F0F0F8' },
-      { id: 'group', labels: { zh: '全員/團體', ja: '集合・全体', en: 'Group / All' }, en: 'MyGO!!!!!', color: '#3388BB', dark: '#1F5E85', light: '#E8F3FA' }
+      { id: 'group', labels: { zh: '全員／團體', ja: '全員・集合', en: 'MyGO!!!!! Group' }, en: 'MyGO!!!!!', color: '#3388BB', dark: '#1F5E85', light: '#E8F3FA' }
     ];
     const MEMBER_MAP = Object.fromEntries(MEMBERS.map(m => [m.id, m]));
 
+    // 8 大周邊品類與動態卡片外框比例
     const CATEGORIES = [
       { id: 'all', labels: { zh: '全部周邊', ja: 'すべて', en: 'All Merch' }, shapeClass: 'rounded-xl aspect-square', frameWidth: 'w-24 sm:w-28' },
       { id: 'badge', labels: { zh: '徽章', ja: '缶バッジ', en: 'Can Badge' }, shapeClass: 'rounded-full aspect-square', frameWidth: 'w-24 h-24 sm:w-28 sm:h-28' },
       { id: 'stand', labels: { zh: '壓克力立牌', ja: 'アクリルスタンド', en: 'Acrylic Stand' }, shapeClass: 'rounded-xl aspect-[3/4]', frameWidth: 'w-22 sm:w-26' },
-      { id: 'plush', labels: { zh: '娃娃玩偶', ja: 'ぬいぐるみ', en: 'Plushie' }, shapeClass: 'rounded-2xl aspect-square', frameWidth: 'w-24 sm:w-28' },
-      { id: 'card', labels: { zh: '小卡色紙', ja: 'カード・色紙', en: 'Card & Shikishi' }, shapeClass: 'rounded-lg aspect-[3/4]', frameWidth: 'w-22 sm:w-26' },
-      { id: 'keychain', labels: { zh: '吊飾鑰匙圈', ja: 'キーホルダー', en: 'Keychain' }, shapeClass: 'rounded-xl aspect-square', frameWidth: 'w-24 sm:w-28' },
-      { id: 'tapestry', labels: { zh: '掛軸資料夾', ja: 'タペストリー・ファイル', en: 'Tapestry & File' }, shapeClass: 'rounded-lg aspect-[3/4]', frameWidth: 'w-22 sm:w-26' },
-      { id: 'disc', labels: { zh: 'CD・BD', ja: 'CD・BD', en: 'CD & BD' }, shapeClass: 'rounded-lg aspect-square', frameWidth: 'w-24 sm:w-28' },
-      { id: 'other', labels: { zh: '其他', ja: 'その他', en: 'Other' }, shapeClass: 'rounded-xl aspect-square', frameWidth: 'w-24 sm:w-28' }
+      { id: 'plush', labels: { zh: '娃娃／玩偶', ja: 'ぬいぐるみ', en: 'Plushie' }, shapeClass: 'rounded-2xl aspect-square', frameWidth: 'w-24 sm:w-28' },
+      { id: 'card', labels: { zh: '小卡／生寫真／色紙', ja: 'カード・ブロマイド・色紙', en: 'Card / Bromide / Shikishi' }, shapeClass: 'rounded-lg aspect-[3/4]', frameWidth: 'w-22 sm:w-26' },
+      { id: 'keychain', labels: { zh: '吊飾／鑰匙圈', ja: 'キーホルダー', en: 'Keychain' }, shapeClass: 'rounded-xl aspect-square', frameWidth: 'w-24 sm:w-28' },
+      { id: 'poster', labels: { zh: '掛軸／資料夾', ja: 'タペストリー・クリアファイル', en: 'Tapestry / Clear File' }, shapeClass: 'rounded-lg aspect-[2/3]', frameWidth: 'w-20 sm:w-24' },
+      { id: 'media', labels: { zh: 'CD／BD／書籍', ja: 'CD・BD・書籍', en: 'CD / BD / Book' }, shapeClass: 'rounded-lg aspect-square', frameWidth: 'w-24 sm:w-28' },
+      { id: 'other', labels: { zh: '其他周邊', ja: 'その他グッズ', en: 'Other Goods' }, shapeClass: 'rounded-xl aspect-[4/3]', frameWidth: 'w-26 sm:w-30' }
     ];
     const CATEGORY_MAP = Object.fromEntries(CATEGORIES.map(c => [c.id, c]));
 
     // =========================================================================
-    // 2. 18 項精選 MyGO!!!!! 官方代表性周邊資料庫
+    // 2. 預載 22 項精選 MyGO!!!!! 官方代表性周邊資料庫
     // =========================================================================
     const MASTER_ITEMS = [
       {
@@ -1117,7 +1391,7 @@
         member: 'tomori',
         series: 'MyGO!!!!! 1st LIVE「僕たちはここで叫ぶ」',
         series_i18n: { zh: 'MyGO!!!!! 1st LIVE「僕たちはここで叫ぶ」', ja: 'MyGO!!!!! 1st LIVE「僕たちはここで叫ぶ」', en: 'MyGO!!!!! 1st LIVE "Bokutachi wa Koko de Sakebu"' },
-        releaseDate: '2023-07',
+        releaseDate: '2022-07',
         variant: '常駐款圓形徽章',
         variant_i18n: { zh: '常駐款圓形徽章', ja: 'トレーディング缶バッジ（ノーマル）', en: 'Trading Can Badge (Regular)' },
         officialUrl: 'https://bang-dream.com/events/mygo_1st',
@@ -1132,7 +1406,7 @@
         member: 'rana',
         series: 'MyGO!!!!! 1st LIVE「僕たちはここで叫ぶ」',
         series_i18n: { zh: 'MyGO!!!!! 1st LIVE「僕たちはここで叫ぶ」', ja: 'MyGO!!!!! 1st LIVE「僕たちはここで叫ぶ」', en: 'MyGO!!!!! 1st LIVE "Bokutachi wa Koko de Sakebu"' },
-        releaseDate: '2023-07',
+        releaseDate: '2022-07',
         variant: '隱藏閃徽款',
         variant_i18n: { zh: '隱藏閃徽款', ja: 'トレーディング缶バッジ（ホログラム）', en: 'Trading Can Badge (Holo Rare)' },
         officialUrl: 'https://bang-dream.com/events/mygo_1st',
@@ -1147,7 +1421,7 @@
         member: 'anon',
         series: 'MyGO!!!!! 2nd LIVE「そのままの私たちで」',
         series_i18n: { zh: 'MyGO!!!!! 2nd LIVE「そのままの私たちで」', ja: 'MyGO!!!!! 2nd LIVE「そのままの私たちで」', en: 'MyGO!!!!! 2nd LIVE "Sono Mama no Watashitachi de"' },
-        releaseDate: '2023-10',
+        releaseDate: '2022-09',
         variant: '演出服徽章（常駐款）',
         variant_i18n: { zh: '演出服徽章（常駐款）', ja: 'ライブ衣装缶バッジ（通常ver.）', en: 'Live Costume Can Badge (Regular)' },
         officialUrl: 'https://bang-dream.com/events/mygo_2nd',
@@ -1162,7 +1436,7 @@
         member: 'soyo',
         series: 'MyGO!!!!! 3rd LIVE「声を抱えて生きる」',
         series_i18n: { zh: 'MyGO!!!!! 3rd LIVE「声を抱えて生きる」', ja: 'MyGO!!!!! 3rd LIVE「声を抱えて生きる」', en: 'MyGO!!!!! 3rd LIVE "Koe wo Kakaete Ikiru"' },
-        releaseDate: '2024-02',
+        releaseDate: '2022-11',
         variant: '主視覺圓徽（隱藏閃徽）',
         variant_i18n: { zh: '主視覺圓徽（隱藏閃徽）', ja: 'キービジュアル缶バッジ（ホログラム）', en: 'Key Visual Can Badge (Holo Rare)' },
         officialUrl: 'https://bang-dream.com/events/mygo_3rd',
@@ -1177,10 +1451,25 @@
         member: 'taki',
         series: 'MyGO!!!!! 3rd LIVE「声を抱えて生きる」',
         series_i18n: { zh: 'MyGO!!!!! 3rd LIVE「声を抱えて生きる」', ja: 'MyGO!!!!! 3rd LIVE「声を抱えて生きる」', en: 'MyGO!!!!! 3rd LIVE "Koe wo Kakaete Ikiru"' },
-        releaseDate: '2024-02',
+        releaseDate: '2022-11',
         variant: '主視覺圓徽（常駐款）',
         variant_i18n: { zh: '主視覺圓徽（常駐款）', ja: 'キービジュアル缶バッジ（ノーマル）', en: 'Key Visual Can Badge (Regular)' },
         officialUrl: 'https://bang-dream.com/events/mygo_3rd',
+        status: 'missing',
+        count: 0,
+        image: '',
+        note: ''
+      },
+      {
+        id: 'mygo-radio-badge-group',
+        category: 'badge',
+        member: 'group',
+        series: 'MyGO!!!!!「迷子集会」公開錄音活動',
+        series_i18n: { zh: 'MyGO!!!!!「迷子集会」公開錄音活動', ja: 'MyGO!!!!!「迷子集会」公開録音イベント', en: 'MyGO!!!!! "Maigo Shukai" Public Recording' },
+        releaseDate: '2024-03',
+        variant: '迷子集會 Q版徽章組',
+        variant_i18n: { zh: '迷子集會 Q版徽章組', ja: '迷子集会 SDイラスト缶バッジセット', en: 'Maigo Shukai SD Can Badge Set' },
+        officialUrl: 'https://bang-dream.com/goods',
         status: 'missing',
         count: 0,
         image: '',
@@ -1195,7 +1484,7 @@
         releaseDate: '2023-09',
         variant: '羽丘女子學園制服立牌',
         variant_i18n: { zh: '羽丘女子學園制服立牌', ja: 'アクリルスタンド 羽丘女子学園制服ver.', en: 'Acrylic Stand (Haneoka Uniform Ver.)' },
-        officialUrl: 'https://bushiroad-store.com/',
+        officialUrl: 'https://bushiroad-store.com/collections/mygo',
         status: 'missing',
         count: 0,
         image: '',
@@ -1210,7 +1499,7 @@
         releaseDate: '2023-09',
         variant: '羽丘女子學園制服立牌',
         variant_i18n: { zh: '羽丘女子學園制服立牌', ja: 'アクリルスタンド 羽丘女子学園制服ver.', en: 'Acrylic Stand (Haneoka Uniform Ver.)' },
-        officialUrl: 'https://bushiroad-store.com/',
+        officialUrl: 'https://bushiroad-store.com/collections/mygo',
         status: 'missing',
         count: 0,
         image: '',
@@ -1226,21 +1515,6 @@
         variant: '舞台演出服壓克力立牌',
         variant_i18n: { zh: '舞台演出服壓克力立牌', ja: 'アクリルスタンド 6th LIVE衣装ver.', en: 'Acrylic Stand (6th LIVE Costume Ver.)' },
         officialUrl: 'https://bang-dream.com/events/mygo_6th',
-        status: 'missing',
-        count: 0,
-        image: '',
-        note: ''
-      },
-      {
-        id: 'mygo-stand-taki-cafe',
-        category: 'stand',
-        member: 'taki',
-        series: 'MyGO!!!!! × GiGO 聯名咖啡廳',
-        series_i18n: { zh: 'MyGO!!!!! × GiGO 聯名咖啡廳', ja: 'MyGO!!!!! × GiGO コラボカフェ', en: 'MyGO!!!!! × GiGO Collab Cafe' },
-        releaseDate: '2024-05',
-        variant: '店員造型限定立牌',
-        variant_i18n: { zh: '店員造型限定立牌', ja: 'ビッグアクリルスタンド カフェ店員ver.', en: 'Big Acrylic Stand (Cafe Staff Ver.)' },
-        officialUrl: 'https://bang-dream.com/goods',
         status: 'missing',
         count: 0,
         image: '',
@@ -1315,21 +1589,21 @@
         releaseDate: '2024-03',
         variant: '立希鼓棒造型雙層壓克力鑰匙圈',
         variant_i18n: { zh: '立希鼓棒造型雙層壓克力鑰匙圈', ja: 'ドラムスティックモチーフ キーホルダー', en: 'Drumsticks Motif Keychain' },
-        officialUrl: 'https://bushiroad-store.com/',
+        officialUrl: 'https://bushiroad-store.com/collections/mygo',
         status: 'missing',
         count: 0,
         image: '',
         note: ''
       },
       {
-        id: 'mygo-tapestry-group',
-        category: 'tapestry',
+        id: 'mygo-poster-group',
+        category: 'poster',
         member: 'group',
         series: 'MyGO!!!!! 2nd Album「跡暖空」發售紀念',
         series_i18n: { zh: 'MyGO!!!!! 2nd Album「跡暖空」發售紀念', ja: 'MyGO!!!!! 2nd Album「跡暖空」発売記念グッズ', en: 'MyGO!!!!! 2nd Album "Michinoku" Commemorative Goods' },
         releaseDate: '2024-12',
-        variant: 'B2 橫式全員主視覺掛軸',
-        variant_i18n: { zh: 'B2 橫式全員主視覺掛軸', ja: 'B2タペストリー ジャケットイラストver.', en: 'B2 Tapestry (Jacket Illustration Ver.)' },
+        variant: 'B2 全員主視覺掛軸',
+        variant_i18n: { zh: 'B2 全員主視覺掛軸', ja: 'B2タペストリー ジャケットイラストver.', en: 'B2 Tapestry (Jacket Illustration Ver.)' },
         officialUrl: 'https://bang-dream.com/discographies',
         status: 'missing',
         count: 0,
@@ -1337,8 +1611,8 @@
         note: ''
       },
       {
-        id: 'mygo-disc-mayoiuta',
-        category: 'disc',
+        id: 'mygo-media-mayoiuta',
+        category: 'media',
         member: 'group',
         series: 'MyGO!!!!! 1st Single「迷星叫」',
         series_i18n: { zh: 'MyGO!!!!! 1st Single「迷星叫」', ja: 'MyGO!!!!! 1st Single「迷星叫」', en: 'MyGO!!!!! 1st Single "Mayoiuta"' },
@@ -1352,15 +1626,75 @@
         note: ''
       },
       {
-        id: 'mygo-disc-meisekiha',
-        category: 'disc',
+        id: 'mygo-media-otoichie',
+        category: 'media',
+        member: 'group',
+        series: 'MyGO!!!!! 2nd Single「音一会」',
+        series_i18n: { zh: 'MyGO!!!!! 2nd Single「音一会」', ja: 'MyGO!!!!! 2nd Single「音一会」', en: 'MyGO!!!!! 2nd Single "Otoichie"' },
+        releaseDate: '2023-04',
+        variant: 'Blu-ray付生産限定盤',
+        variant_i18n: { zh: 'Blu-ray付生産限定盤', ja: 'Blu-ray付生産限定盤（CD+Blu-ray）', en: 'Limited Edition w/ Blu-ray (CD+BD)' },
+        officialUrl: 'https://bang-dream.com/discographies/3262',
+        status: 'missing',
+        count: 0,
+        image: '',
+        note: ''
+      },
+      {
+        id: 'mygo-media-hekiten',
+        category: 'media',
+        member: 'group',
+        series: 'MyGO!!!!! 3rd Single「碧天伴走」',
+        series_i18n: { zh: 'MyGO!!!!! 3rd Single「碧天伴走」', ja: 'MyGO!!!!! 3rd Single「碧天伴走」', en: 'MyGO!!!!! 3rd Single "Hekiten Bansou"' },
+        releaseDate: '2023-08',
+        variant: 'CD 通常盤（初回生産分限定封入特典）',
+        variant_i18n: { zh: 'CD 通常盤（初回生産分限定封入特典）', ja: '通常盤（初回生産分限定封入特典付）', en: 'Regular Edition (First Press Bonus)' },
+        officialUrl: 'https://bang-dream.com/discographies/3402',
+        status: 'missing',
+        count: 0,
+        image: '',
+        note: ''
+      },
+      {
+        id: 'mygo-media-meisekiha',
+        category: 'media',
         member: 'group',
         series: 'MyGO!!!!! 1st Album「迷跡波」',
         series_i18n: { zh: 'MyGO!!!!! 1st Album「迷跡波」', ja: 'MyGO!!!!! 1st Album「迷跡波」', en: 'MyGO!!!!! 1st Album "Meisekiha"' },
         releaseDate: '2023-11',
-        variant: 'Blu-ray付生産限定盤',
-        variant_i18n: { zh: 'Blu-ray付生産限定盤', ja: 'Blu-ray付生産限定盤（4th LIVE映像収録）', en: 'Limited Edition w/ Blu-ray (incl. 4th LIVE)' },
+        variant: 'Blu-ray付生産限定盤（含 4th LIVE 影像）',
+        variant_i18n: { zh: 'Blu-ray付生産限定盤（含 4th LIVE 影像）', ja: 'Blu-ray付生産限定盤（4th LIVE映像収録）', en: 'Limited Edition w/ Blu-ray (incl. 4th LIVE)' },
         officialUrl: 'https://bang-dream.com/discographies/3464',
+        status: 'missing',
+        count: 0,
+        image: '',
+        note: ''
+      },
+      {
+        id: 'mygo-media-sasunkai',
+        category: 'media',
+        member: 'group',
+        series: 'MyGO!!!!! 4th Single「砂寸奏／回層浮」',
+        series_i18n: { zh: 'MyGO!!!!! 4th Single「砂寸奏／回層浮」', ja: 'MyGO!!!!! 4th Single「砂寸奏／回層浮」', en: 'MyGO!!!!! 4th Single "Sasunkai / Kaisoufu"' },
+        releaseDate: '2024-03',
+        variant: 'Blu-ray付生産限定盤',
+        variant_i18n: { zh: 'Blu-ray付生産限定盤', ja: 'Blu-ray付生産限定盤（CD+Blu-ray）', en: 'Limited Edition w/ Blu-ray (CD+BD)' },
+        officialUrl: 'https://bang-dream.com/discographies',
+        status: 'missing',
+        count: 0,
+        image: '',
+        note: ''
+      },
+      {
+        id: 'mygo-media-tanoshimi',
+        category: 'media',
+        member: 'group',
+        series: 'MyGO!!!!! 5th Single「端程山」',
+        series_i18n: { zh: 'MyGO!!!!! 5th Single「端程山」', ja: 'MyGO!!!!! 5th Single「端程山」', en: 'MyGO!!!!! 5th Single "Tanoshimi"' },
+        releaseDate: '2024-07',
+        variant: 'Blu-ray付生産限定盤',
+        variant_i18n: { zh: 'Blu-ray付生産限定盤', ja: 'Blu-ray付生産限定盤（CD+Blu-ray）', en: 'Limited Edition w/ Blu-ray (CD+BD)' },
+        officialUrl: 'https://bang-dream.com/discographies',
         status: 'missing',
         count: 0,
         image: '',
@@ -1384,10 +1718,10 @@
     ];
 
     // =========================================================================
-    // 3. 應用程式狀態與顯示輔助函式
+    // 3. 應用程式狀態與輔助函式
     // =========================================================================
-    let currentUser = null; // { uid, displayName, email, photoURL, isDemo }
-    let firebaseCtx = null; // { auth, db, appId, fns }
+    let currentUser = null;
+    let firebaseCtx = null;
     let unsubscribeCloud = null;
     let items = JSON.parse(JSON.stringify(MASTER_ITEMS));
     let activeDetailId = null;
@@ -1438,22 +1772,60 @@
         el.className = 'text-[10px] text-emerald-600 font-medium';
         el.textContent = t.syncCloud;
       } else {
-        el.className = 'text-[10px] text-emerald-600 font-medium';
+        el.className = 'text-[10px] text-slate-500 font-medium';
         el.textContent = t.syncLocal;
       }
     }
 
     // =========================================================================
-    // 4. 多語系與雙模式 UI 更新
+    // 4. 三層地區自動偵測預設語言（未手動切換時自動偵測）
     // =========================================================================
-    function applyLanguage(lang) {
+    function applyLanguage(lang, isManual = false) {
       if (!['zh', 'ja', 'en'].includes(lang)) return;
       currentLang = lang;
-      localStorage.setItem(STORAGE_KEYS.LANG, lang);
+      if (isManual) {
+        localStorage.setItem(STORAGE_KEYS.MANUAL_LANG, lang);
+      }
       document.documentElement.lang = lang === 'zh' ? 'zh-Hant' : lang;
       updateStaticLabels();
       updateModeUI();
       renderAll();
+    }
+
+    async function detectDefaultLanguage() {
+      const manualLang = localStorage.getItem(STORAGE_KEYS.MANUAL_LANG);
+      if (manualLang && ['zh', 'ja', 'en'].includes(manualLang)) {
+        applyLanguage(manualLang, false);
+        return;
+      }
+
+      const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+      const navLang = (navigator.language || '').toLowerCase();
+      let detected = 'en';
+
+      if (tz === 'Asia/Tokyo' || navLang.startsWith('ja')) {
+        detected = 'ja';
+      } else if (['Asia/Taipei', 'Asia/Hong_Kong', 'Asia/Macau'].includes(tz) || navLang.startsWith('zh')) {
+        detected = 'zh';
+      }
+      applyLanguage(detected, false);
+
+      try {
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 3500);
+        const res = await fetch('https://api.country.is/', { signal: controller.signal });
+        clearTimeout(timeoutId);
+        if (res.ok) {
+          const data = await res.json();
+          const countryMap = { JP: 'ja', TW: 'zh', HK: 'zh', MO: 'zh' };
+          const ipLang = countryMap[data.country] || 'en';
+          if (ipLang !== detected && !localStorage.getItem(STORAGE_KEYS.MANUAL_LANG)) {
+            applyLanguage(ipLang, false);
+          }
+        }
+      } catch (e) {
+        // 保持第二順位的本機地區判斷
+      }
     }
 
     function updateStaticLabels() {
@@ -1461,13 +1833,16 @@
       document.title = t.pageTitle;
       document.getElementById('ui-app-title').textContent = t.appTitle;
       document.getElementById('ui-btn-add').textContent = t.btnAdd;
+      document.getElementById('ui-btn-export-png').textContent = t.btnExportPng;
       document.getElementById('ui-btn-copy-missing').textContent = t.btnCopyMissing;
+      document.getElementById('ui-btn-share').textContent = t.btnShare;
       document.getElementById('ui-btn-export').textContent = t.btnExport;
       document.getElementById('ui-btn-import').textContent = t.btnImport;
       document.getElementById('ui-btn-login').textContent = t.btnLogin;
       document.getElementById('btn-logout').textContent = t.btnLogout;
       document.getElementById('ui-guest-banner').innerHTML = t.guestBanner;
       document.getElementById('btn-banner-login').textContent = t.btnBannerLogin;
+      document.getElementById('btn-exit-showcase').textContent = t.btnExitShowcase;
 
       document.getElementById('ui-stat-owned-label').textContent = t.statOwned;
       document.getElementById('ui-stat-preordered-label').textContent = t.statPreordered;
@@ -1490,7 +1865,6 @@
       document.getElementById('ui-footer-brand').textContent = t.footerBrand;
       document.getElementById('ui-footer-disclaimer').textContent = t.footerDisclaimer;
 
-      // 驗證彈窗
       document.getElementById('ui-auth-title').textContent = t.authTitle;
       document.getElementById('ui-auth-desc').innerHTML = t.authDesc;
       document.getElementById('ui-quick-login-btn').textContent = t.quickLoginBtn;
@@ -1502,7 +1876,6 @@
       document.getElementById('ui-label-password').textContent = t.labelPassword;
       switchAuthTab(authTab);
 
-      // 詳情彈窗
       document.getElementById('ui-detail-release-label').textContent = t.detailRelease;
       document.getElementById('ui-detail-category-label').textContent = t.detailCategory;
       document.getElementById('ui-detail-note-label').textContent = t.detailNote;
@@ -1511,7 +1884,6 @@
       document.getElementById('btn-detail-edit').textContent = t.detailEditBtn;
       document.getElementById('btn-detail-close-bottom').textContent = t.detailCloseBtn;
 
-      // 新增/編輯彈窗
       document.getElementById('ui-field-category').textContent = t.fieldCategory;
       document.getElementById('ui-field-member').textContent = t.fieldMember;
       document.getElementById('ui-field-series').textContent = t.fieldSeries;
@@ -1533,6 +1905,24 @@
       document.getElementById('btn-delete-item').textContent = t.btnDelete;
       document.getElementById('btn-cancel-item-modal').textContent = t.btnCancel;
       document.getElementById('btn-submit-item').textContent = t.btnSave;
+
+      document.getElementById('ui-png-modal-title').textContent = t.pngModalTitle;
+      document.getElementById('ui-png-title-label').textContent = t.pngTitleLabel;
+      document.getElementById('ui-png-handle-label').textContent = t.pngHandleLabel;
+      document.getElementById('ui-png-cols-label').textContent = t.pngColsLabel;
+      document.getElementById('ui-png-theme-label').textContent = t.pngThemeLabel;
+      document.getElementById('ui-png-hint').textContent = t.pngHint;
+      document.getElementById('ui-png-download-btn').textContent = t.pngDownloadBtn;
+      document.getElementById('ui-png-copy-btn').textContent = t.pngCopyBtn;
+
+      document.getElementById('ui-share-modal-title').textContent = t.shareModalTitle;
+      document.getElementById('ui-share-desc').innerHTML = t.shareDesc;
+      document.getElementById('ui-share-nick-label').textContent = t.shareNickLabel;
+      document.getElementById('ui-share-bio-label').textContent = t.shareBioLabel;
+      document.getElementById('ui-share-url-label').textContent = t.shareUrlLabel;
+      document.getElementById('btn-copy-share-url').textContent = t.btnCopyShareUrl;
+      document.getElementById('btn-preview-showcase').textContent = t.btnPreviewShowcase;
+      document.getElementById('btn-share-done').textContent = t.btnShareDone;
 
       document.querySelectorAll('.lang-btn').forEach(btn => {
         const active = btn.dataset.lang === currentLang;
@@ -1585,13 +1975,50 @@
       const badge = document.getElementById('ui-mode-badge');
       const subtitle = document.getElementById('ui-subtitle');
       const toolbar = document.getElementById('personal-toolbar');
+      const authWrapper = document.getElementById('auth-controls-wrapper');
       const loginBtn = document.getElementById('btn-open-auth');
       const profilePill = document.getElementById('user-profile-pill');
       const guestBanner = document.getElementById('guest-banner');
+      const showcaseBanner = document.getElementById('showcase-banner');
       const progressBar = document.getElementById('personal-progress-bar');
       const statusWrapper = document.getElementById('status-filter-wrapper');
       const publicHint = document.getElementById('public-filter-hint');
       const container = document.getElementById('catalog-container');
+
+      if (isShowcaseMode) {
+        badge.textContent = t.modeShowcase;
+        badge.className = 'px-2 py-0.5 rounded-md text-[11px] font-semibold bg-[#2A9D8F]/15 text-[#2A9D8F]';
+        subtitle.textContent = t.subtitleShowcase;
+
+        toolbar.classList.add('hidden');
+        toolbar.classList.remove('flex');
+        authWrapper.classList.add('hidden');
+
+        guestBanner.classList.add('hidden');
+        showcaseBanner.classList.remove('hidden');
+        showcaseBanner.classList.add('flex');
+        document.getElementById('ui-showcase-title').textContent = t.showcaseBannerFormat(showcaseProfile.nickname || 'MyGO Fan');
+        const bioEl = document.getElementById('ui-showcase-bio');
+        if (showcaseProfile.bio) {
+          bioEl.textContent = showcaseProfile.bio;
+          bioEl.classList.remove('hidden');
+        } else {
+          bioEl.classList.add('hidden');
+        }
+
+        progressBar.classList.remove('hidden');
+        statusWrapper.classList.remove('hidden');
+        statusWrapper.classList.add('flex');
+        publicHint.classList.add('hidden');
+
+        container.classList.remove('mode-public');
+        container.classList.add('mode-personal');
+        return;
+      }
+
+      authWrapper.classList.remove('hidden');
+      showcaseBanner.classList.add('hidden');
+      showcaseBanner.classList.remove('flex');
 
       if (!currentUser) {
         badge.textContent = t.modePublic;
@@ -1647,13 +2074,13 @@
     }
 
     // =========================================================================
-    // 5. 圖鑑網格渲染
+    // 5. 圖鑑網格渲染與 8 大品類專屬扁平向量圖示
     // =========================================================================
     function renderAll() {
       renderCategoryTabs();
       renderMemberFilters();
       renderSeriesSelect();
-      if (currentUser) updateStats();
+      if (currentUser || isShowcaseMode) updateStats();
       renderCatalog();
     }
 
@@ -1750,7 +2177,7 @@
         if (filters.category !== 'all' && item.category !== filters.category) return false;
         if (filters.member !== 'all' && item.member !== filters.member) return false;
         if (filters.series !== 'all' && item.series !== filters.series) return false;
-        if (currentUser && filters.status !== 'all' && item.status !== filters.status) return false;
+        if ((currentUser || isShowcaseMode) && filters.status !== 'all' && item.status !== filters.status) return false;
         if (q) {
           const sAll = item.series_i18n ? Object.values(item.series_i18n).join(' ') : item.series;
           const vAll = item.variant_i18n ? Object.values(item.variant_i18n).join(' ') : item.variant;
@@ -1804,6 +2231,7 @@
       }
 
       emptyEl.classList.add('hidden');
+      const showTracker = Boolean(currentUser) || isShowcaseMode;
 
       if (filters.viewMode === 'flat') {
         container.innerHTML = `
@@ -1824,11 +2252,11 @@
         container.innerHTML = Object.entries(groups).map(([seriesKey, groupItems]) => {
           const allInSeries = items.filter(i => i.series === seriesKey);
           const ownedInSeries = allInSeries.filter(i => i.status === 'owned').length;
-          const isComplete = currentUser && ownedInSeries === allInSeries.length && allInSeries.length > 0;
+          const isComplete = showTracker && ownedInSeries === allInSeries.length && allInSeries.length > 0;
           const releaseDate = allInSeries[0]?.releaseDate || '';
           const displaySeries = getSeriesName(allInSeries[0]);
 
-          const badgeHTML = currentUser
+          const badgeHTML = showTracker
             ? `<div class="text-xs font-semibold text-slate-600 bg-slate-100 px-3 py-1 rounded-full self-start sm:self-auto">${t.seriesProgressFormat(ownedInSeries, allInSeries.length)}</div>`
             : `<div class="text-xs font-medium text-slate-500 bg-slate-100 px-3 py-1 rounded-full self-start sm:self-auto">${escapeHtml(t.seriesCountFormat(allInSeries.length))}</div>`;
 
@@ -1852,11 +2280,10 @@
         }).join('');
       }
 
-      // 綁定卡片點擊（未登入開啟詳情；已登入切換狀態）
       container.querySelectorAll('.card-trigger').forEach(el => {
         el.addEventListener('click', () => {
           const id = el.dataset.id;
-          if (!currentUser) {
+          if (!currentUser || isShowcaseMode) {
             openDetailModal(id);
           } else {
             cycleStatus(id);
@@ -1888,24 +2315,26 @@
       const displayVar = getVariantName(item);
       const displaySer = getSeriesName(item);
       const isHolo = /閃|隱藏|限定|簽名|ホロ|Holo|Rare|Limited/i.test(`${item.variant} ${displayVar}`);
-      const isPersonal = Boolean(currentUser);
+      const isEditable = Boolean(currentUser) && !isShowcaseMode;
+      const showTracker = isEditable || isShowcaseMode;
 
-      let statusBadge = '';
-      if (isPersonal) {
+      let topLeftBadges = '';
+      if (showTracker) {
         if (item.status === 'owned') {
-          statusBadge = `<span class="absolute -bottom-1.5 -right-1.5 z-10 w-6 h-6 rounded-full bg-emerald-500 text-white border-2 border-white shadow-xs flex items-center justify-center text-xs font-bold" title="${escapeHtml(t.badgeOwned)}">✓</span>`;
+          topLeftBadges += `<span class="w-6 h-6 rounded-full bg-emerald-500 text-white border-2 border-white shadow-xs flex items-center justify-center text-xs font-bold" title="${escapeHtml(t.badgeOwned)}">✓</span>`;
         } else if (item.status === 'preordered') {
-          statusBadge = `<span class="absolute -bottom-1.5 -right-1.5 z-10 px-1.5 h-6 rounded-full bg-amber-400 text-slate-900 border-2 border-white shadow-xs flex items-center justify-center text-[10px] font-bold" title="${escapeHtml(t.badgePreordered)}">${escapeHtml(t.badgePreorderedShort)}</span>`;
-        } else {
-          statusBadge = `<span class="absolute -bottom-1.5 -right-1.5 z-10 px-1.5 h-6 rounded-full bg-slate-700/90 text-white border-2 border-white shadow-xs flex items-center justify-center text-[10px] font-bold" title="${escapeHtml(t.badgeMissing)}">${escapeHtml(t.badgeMissingShort)}</span>`;
+          topLeftBadges += `<span class="px-1.5 h-6 rounded-full bg-amber-400 text-slate-900 border-2 border-white shadow-xs flex items-center justify-center text-[10px] font-bold" title="${escapeHtml(t.badgePreordered)}">${escapeHtml(t.badgePreorderedShort)}</span>`;
+        }
+        if (item.count > 1) {
+          topLeftBadges += `<span class="px-1.5 h-6 rounded-full bg-[#3388BB] text-white border-2 border-white shadow-xs flex items-center justify-center text-[10px] font-bold">×${item.count}</span>`;
         }
       }
 
-      const countBadge = (isPersonal && item.count > 1)
-        ? `<span class="absolute -top-1.5 -left-1.5 z-10 px-1.5 py-0.5 rounded-full bg-[#3388BB] text-white text-[11px] font-bold border border-white shadow-xs">×${item.count}</span>`
+      const topLeftHTML = topLeftBadges
+        ? `<div class="absolute -top-2 -left-2 z-10 flex items-center gap-1">${topLeftBadges}</div>`
         : '';
 
-      const topRightHTML = isPersonal
+      const topRightHTML = isEditable
         ? `<div class="flex items-center gap-1 shrink-0">
              <button type="button" data-id="${item.id}" class="btn-card-detail w-6 h-6 rounded-full bg-white hover:bg-slate-800 text-slate-400 hover:text-white border border-slate-200 flex items-center justify-center text-[11px] opacity-90 sm:opacity-0 sm:group-hover:opacity-100 transition cursor-pointer" title="${escapeHtml(t.detailTooltip)}">🔗</button>
              <button type="button" data-id="${item.id}" class="btn-card-edit w-6 h-6 rounded-full bg-white hover:bg-[#3388BB] text-slate-400 hover:text-white border border-slate-200 flex items-center justify-center text-xs opacity-90 sm:opacity-0 sm:group-hover:opacity-100 transition cursor-pointer" title="${escapeHtml(t.editTooltip)}">✎</button>
@@ -1917,14 +2346,17 @@
            ${buildVectorArt(item, memMeta, true)}`
         : buildVectorArt(item, memMeta, false);
 
+      const keychainLoop = item.category === 'keychain'
+        ? `<div class="w-3.5 h-3.5 mx-auto -mb-1.5 rounded-full border-2 border-slate-400 bg-white z-10 relative"></div>`
+        : '';
       const standBase = item.category === 'stand'
         ? `<div class="w-16 h-1.5 mx-auto mt-1 rounded-full opacity-85" style="background-color: ${memMeta.color};"></div>`
         : '';
 
       let borderClass = 'border-solid border-slate-200/90 bg-white';
-      if (isPersonal) {
-        if (item.status === 'owned') borderClass = 'border-solid border-[#3388BB]/40 bg-white';
-        else if (item.status === 'preordered') borderClass = 'border-solid border-amber-300 bg-amber-50/20';
+      if (showTracker) {
+        if (item.status === 'owned') borderClass = 'border-solid border-emerald-400/75 bg-white shadow-2xs';
+        else if (item.status === 'preordered') borderClass = 'border-solid border-amber-400 bg-amber-50/20';
         else borderClass = 'border-dashed border-slate-300 bg-slate-50/40';
       }
 
@@ -1936,15 +2368,15 @@
           </div>
 
           <div class="flex-1 flex flex-col items-center justify-center my-1">
-            <div data-id="${item.id}" class="card-trigger relative ${catMeta.frameWidth} mx-auto cursor-pointer" title="${escapeHtml(isPersonal ? t.toggleTooltip : t.detailTooltip)}">
+            ${keychainLoop}
+            <div data-id="${item.id}" class="card-trigger relative ${catMeta.frameWidth} mx-auto cursor-pointer" title="${escapeHtml(isEditable ? t.toggleTooltip : t.detailTooltip)}">
               <div class="merch-visual w-full ${catMeta.shapeClass} overflow-hidden border border-slate-200/80 bg-white relative flex items-center justify-center ${
-                isPersonal && item.status === 'preordered' ? 'ring-2 ring-amber-400 ring-offset-1' : ''
+                showTracker && item.status === 'preordered' ? 'ring-2 ring-amber-400 ring-offset-1' : ''
               }">
                 ${visualHTML}
                 ${isHolo ? '<div class="holo-glint absolute inset-0 pointer-events-none"></div>' : ''}
               </div>
-              ${countBadge}
-              ${statusBadge}
+              ${topLeftHTML}
             </div>
             ${standBase}
           </div>
@@ -1956,7 +2388,7 @@
             </div>
             <div class="mt-0.5 text-xs text-slate-700 font-medium line-clamp-1" title="${escapeHtml(displayVar)}">${escapeHtml(displayVar)}</div>
             ${showSeriesSub ? `<div class="mt-0.5 text-[10px] text-slate-400 truncate" title="${escapeHtml(displaySer)}">${escapeHtml(displaySer)}</div>` : ''}
-            ${isPersonal && item.note ? `<div class="mt-1.5 text-[10px] text-[#28729e] bg-[#3388BB]/10 px-2 py-0.5 rounded-md truncate" title="${escapeHtml(item.note)}">📝 ${escapeHtml(item.note)}</div>` : ''}
+            ${showTracker && item.note ? `<div class="mt-1.5 text-[10px] text-[#28729e] bg-[#3388BB]/10 px-2 py-0.5 rounded-md truncate" title="${escapeHtml(item.note)}">📝 ${escapeHtml(item.note)}</div>` : ''}
           </div>
         </div>
       `;
@@ -1984,10 +2416,10 @@
         case 'keychain':
           svg = `<svg class="w-11 h-12" viewBox="0 0 48 52" fill="none"><circle cx="24" cy="10" r="4.5" stroke="${d}" stroke-width="2"/><line x1="24" y1="14.5" x2="24" y2="20" stroke="${d}" stroke-width="2"/><path d="M24 20l11 9-4 14H17l-4-14 11-9z" fill="${c}" fill-opacity="0.3" stroke="${d}" stroke-width="2" stroke-linejoin="round"/><circle cx="24" cy="32" r="3.5" fill="${c}"/></svg>`;
           break;
-        case 'tapestry':
+        case 'poster':
           svg = `<svg class="w-12 h-14" viewBox="0 0 48 56" fill="none"><path d="M16 9l8-4 8 4" stroke="${d}" stroke-width="1.6" stroke-linecap="round"/><rect x="8" y="9" width="32" height="3.5" rx="1.75" fill="${d}"/><rect x="11" y="12.5" width="26" height="31" fill="${c}" fill-opacity="0.25" stroke="${d}" stroke-width="1.8"/><rect x="8" y="43.5" width="32" height="3.5" rx="1.75" fill="${d}"/><circle cx="24" cy="27" r="6" fill="${c}" stroke="${d}" stroke-width="1.5"/></svg>`;
           break;
-        case 'disc':
+        case 'media':
           svg = `<svg class="w-12 h-12" viewBox="0 0 48 48" fill="none"><rect x="7" y="8" width="26" height="32" rx="2.5" fill="${c}" fill-opacity="0.28" stroke="${d}" stroke-width="2"/><circle cx="31" cy="26" r="11" fill="#FFF" stroke="${d}" stroke-width="2"/><circle cx="31" cy="26" r="6.5" fill="${c}" fill-opacity="0.35"/><circle cx="31" cy="26" r="2.5" fill="#FFF" stroke="${d}" stroke-width="1.6"/></svg>`;
           break;
         default:
@@ -2003,28 +2435,28 @@
     }
 
     // =========================================================================
-    // 6. 資料儲存（支援本機 localStorage 與雲端 Firestore 雙重備份）
+    // 6. 資料儲存（Firestore users/{uid} 雲端同步 ＋ localStorage 快取）
     // =========================================================================
     async function persistPersonalData() {
-      if (!currentUser) return;
+      if (!currentUser || isShowcaseMode) return;
       setSyncBadge('saving');
 
-      // 1. 立即寫入本機 localStorage 確保離線或重整不遺失
       try {
         localStorage.setItem(`${STORAGE_KEYS.DEMO_ITEMS}_${currentUser.uid}`, JSON.stringify(items));
       } catch (e) {
         console.warn('localStorage write skipped:', e);
       }
 
-      // 2. 若已連接 Firebase 雲端帳號，同步寫入 Firestore
       if (!currentUser.isDemo && firebaseCtx) {
         try {
-          const { db, appId, fns } = firebaseCtx;
-          const docRef = fns.doc(db, 'artifacts', appId, 'users', currentUser.uid, 'catalog', 'mygo_merch_v2');
+          const { db, fns } = firebaseCtx;
+          const docRef = fns.doc(db, 'users', currentUser.uid);
           await fns.setDoc(docRef, {
             items,
+            displayName: currentUser.displayName || '',
+            email: currentUser.email || '',
             updatedAt: new Date().toISOString()
-          });
+          }, { merge: true });
         } catch (err) {
           console.error('Firestore save error:', err);
         }
@@ -2039,7 +2471,6 @@
         localStorage.setItem(STORAGE_KEYS.DEMO_USER, JSON.stringify(userObj));
       }
 
-      // 先從本機載入該帳號的收藏紀錄（零延遲顯示）
       const cached = localStorage.getItem(`${STORAGE_KEYS.DEMO_ITEMS}_${userObj.uid}`);
       if (cached) {
         try {
@@ -2050,23 +2481,29 @@
         items = JSON.parse(JSON.stringify(MASTER_ITEMS));
       }
 
-      updateModeUI();
-      renderAll();
+      if (!isShowcaseMode) {
+        updateModeUI();
+        renderAll();
+      }
 
-      // 若是 Firebase 雲端帳號，背景建立 Firestore 即時同步
       if (!userObj.isDemo && firebaseCtx) {
-        const { db, appId, fns } = firebaseCtx;
-        const docRef = fns.doc(db, 'artifacts', appId, 'users', userObj.uid, 'catalog', 'mygo_merch_v2');
+        const { db, fns } = firebaseCtx;
+        const docRef = fns.doc(db, 'users', userObj.uid);
         if (unsubscribeCloud) unsubscribeCloud();
 
         fns.getDoc(docRef).then(snap => {
-          if (!snap.exists()) {
-            fns.setDoc(docRef, { items, updatedAt: new Date().toISOString() }).catch(() => {});
+          if (!snap.exists() || !Array.isArray(snap.data().items)) {
+            fns.setDoc(docRef, {
+              items,
+              displayName: userObj.displayName || '',
+              email: userObj.email || '',
+              updatedAt: new Date().toISOString()
+            }, { merge: true }).catch(() => {});
           }
           unsubscribeCloud = fns.onSnapshot(
             docRef,
             docSnap => {
-              if (docSnap.exists() && Array.isArray(docSnap.data().items)) {
+              if (!isShowcaseMode && docSnap.exists() && Array.isArray(docSnap.data().items)) {
                 items = docSnap.data().items;
                 localStorage.setItem(`${STORAGE_KEYS.DEMO_ITEMS}_${userObj.uid}`, JSON.stringify(items));
                 setSyncBadge('saved');
@@ -2096,40 +2533,30 @@
     }
 
     // =========================================================================
-    // 7. 背景非同步初始化 Firebase（絕不阻塞主畫面渲染）
+    // 7. 背景非同步初始化 Firebase v10 模組化 SDK（0ms 零延遲不阻塞畫面）
     // =========================================================================
     async function initFirebaseInBackground() {
       try {
-        let cfg = null;
-        if (typeof __firebase_config !== 'undefined' && __firebase_config) {
-          cfg = typeof __firebase_config === 'string' ? JSON.parse(__firebase_config) : __firebase_config;
-        } else if (USER_FIREBASE_CONFIG && USER_FIREBASE_CONFIG.apiKey) {
-          cfg = USER_FIREBASE_CONFIG;
-        }
-
-        if (!cfg || !cfg.apiKey) return;
+        if (!firebaseConfig || !firebaseConfig.apiKey) return;
 
         const [appMod, authMod, fsMod] = await Promise.all([
-          import("https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js"),
-          import("https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js"),
-          import("https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js")
+          import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js"),
+          import("https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js"),
+          import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js")
         ]);
 
-        const app = appMod.initializeApp(cfg);
+        const app = appMod.initializeApp(firebaseConfig);
         const auth = authMod.getAuth(app);
         const db = fsMod.getFirestore(app);
-        const appId = typeof __app_id !== 'undefined' ? __app_id : 'mygo-merch-catalog';
 
         firebaseCtx = {
           auth,
           db,
-          appId,
           fns: {
             GoogleAuthProvider: authMod.GoogleAuthProvider,
             signInWithPopup: authMod.signInWithPopup,
             signInWithEmailAndPassword: authMod.signInWithEmailAndPassword,
             createUserWithEmailAndPassword: authMod.createUserWithEmailAndPassword,
-            signInWithCustomToken: authMod.signInWithCustomToken,
             signOut: authMod.signOut,
             onAuthStateChanged: authMod.onAuthStateChanged,
             doc: fsMod.doc,
@@ -2139,8 +2566,11 @@
           }
         };
 
-        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-          await authMod.signInWithCustomToken(auth, __initial_auth_token).catch(() => {});
+        // 檢查網址是否包含 ?showcase={uid}，若有則載入對應唯讀展示櫃
+        const params = new URLSearchParams(window.location.search);
+        const showcaseUid = params.get('showcase');
+        if (showcaseUid && showcaseUid.length <= 40) {
+          loadShowcaseFromFirestore(showcaseUid);
         }
 
         authMod.onAuthStateChanged(auth, user => {
@@ -2155,15 +2585,383 @@
           }
         });
       } catch (err) {
-        console.warn('Firebase background init skipped (using local mode):', err);
+        console.warn('Firebase background init notice:', err);
       }
     }
 
     // =========================================================================
-    // 8. 互動邏輯（狀態切換、詳情彈窗、新增編輯、缺收清單複製）
+    // 8. 一鍵匯出缺收一覽圖（PNG Canvas 繪製，CORS 安全降級不失敗）
+    // =========================================================================
+    function openPngModal() {
+      const t = tr();
+      const titleInput = document.getElementById('png-input-title');
+      if (!titleInput.dataset.customized) {
+        titleInput.value = t.pngDefaultTitle;
+      }
+      const handleInput = document.getElementById('png-input-handle');
+      if (!handleInput.value && currentUser?.displayName) {
+        handleInput.value = currentUser.displayName;
+      }
+      const modal = document.getElementById('png-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      renderMissingPngCanvas();
+    }
+
+    function closePngModal() {
+      const modal = document.getElementById('png-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function loadCorsImage(url) {
+      return new Promise(resolve => {
+        if (!url) {
+          resolve(null);
+          return;
+        }
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+        const timer = setTimeout(() => resolve(null), 2500);
+        img.onload = () => {
+          clearTimeout(timer);
+          resolve(img);
+        };
+        img.onerror = () => {
+          clearTimeout(timer);
+          resolve(null);
+        };
+        img.src = url;
+      });
+    }
+
+    function drawRoundedRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+
+    function wrapCanvasText(ctx, text, maxWidth) {
+      const chars = Array.from(text || '');
+      const lines = [];
+      let line = '';
+      for (const ch of chars) {
+        const test = line + ch;
+        if (ctx.measureText(test).width > maxWidth && line.length > 0) {
+          lines.push(line);
+          line = ch;
+        } else {
+          line = test;
+        }
+      }
+      if (line) lines.push(line);
+      return lines.slice(0, 2);
+    }
+
+    async function renderMissingPngCanvas() {
+      const t = tr();
+      const missingList = items.filter(item => {
+        if (item.status !== 'missing') return false;
+        if (filters.category !== 'all' && item.category !== filters.category) return false;
+        if (filters.member !== 'all' && item.member !== filters.member) return false;
+        if (filters.series !== 'all' && item.series !== filters.series) return false;
+        return true;
+      });
+
+      document.getElementById('png-item-count-info').textContent = t.pngCountFormat(missingList.length);
+
+      const canvas = document.getElementById('missing-export-canvas');
+      const ctx = canvas.getContext('2d');
+      const cols = Number(document.getElementById('png-select-cols').value) || 4;
+      const theme = document.getElementById('png-select-theme').value || 'light';
+      const titleText = document.getElementById('png-input-title').value.trim() || t.pngDefaultTitle;
+      const handleText = document.getElementById('png-input-handle').value.trim();
+      const isDark = theme === 'dark';
+
+      const width = 1200;
+      const pad = 44;
+      const headerH = 126;
+      const footerH = 54;
+      const gap = 18;
+      const cardW = (width - pad * 2 - gap * (cols - 1)) / cols;
+      const cardH = Math.round(cardW * 1.24);
+      const rows = Math.max(1, Math.ceil(missingList.length / cols));
+      const height = headerH + pad + rows * cardH + (rows - 1) * gap + footerH;
+
+      canvas.width = width;
+      canvas.height = height;
+
+      ctx.fillStyle = isDark ? '#0f172a' : '#f1f7fb';
+      ctx.fillRect(0, 0, width, height);
+
+      const grad = ctx.createLinearGradient(0, 0, width, 0);
+      grad.addColorStop(0, '#3388BB');
+      grad.addColorStop(1, '#2A9D8F');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, width, headerH);
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 32px "Noto Sans TC", "Noto Sans JP", sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillText(titleText, pad, 56);
+
+      ctx.fillStyle = 'rgba(255,255,255,0.9)';
+      ctx.font = '500 18px "Noto Sans TC", "Noto Sans JP", sans-serif';
+      const subInfo = `BanG Dream! It's MyGO!!!!!  •  ${t.pngCountFormat(missingList.length)}  •  ${new Date().toISOString().slice(0, 10)}`;
+      ctx.fillText(subInfo, pad, 94);
+
+      if (handleText) {
+        ctx.textAlign = 'right';
+        ctx.font = 'bold 22px "Inter", "Noto Sans JP", sans-serif';
+        ctx.fillStyle = '#ffffff';
+        ctx.fillText(handleText, width - pad, 62);
+      }
+
+      if (missingList.length === 0) {
+        ctx.textAlign = 'center';
+        ctx.fillStyle = isDark ? '#94a3b8' : '#64748b';
+        ctx.font = 'bold 24px "Noto Sans TC", "Noto Sans JP", sans-serif';
+        ctx.fillText(t.toastNoMissing, width / 2, headerH + 120);
+        return;
+      }
+
+      const loadedImgs = await Promise.all(missingList.map(it => loadCorsImage(it.image)));
+
+      missingList.forEach((item, idx) => {
+        const r = Math.floor(idx / cols);
+        const c = idx % cols;
+        const x = pad + c * (cardW + gap);
+        const y = headerH + pad / 2 + r * (cardH + gap);
+        const memMeta = MEMBER_MAP[item.member] || MEMBER_MAP.group;
+
+        drawRoundedRect(ctx, x, y, cardW, cardH, 16);
+        ctx.fillStyle = isDark ? '#1e293b' : '#ffffff';
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = isDark ? '#334155' : '#cbd5e1';
+        ctx.stroke();
+
+        drawRoundedRect(ctx, x + 12, y + 12, cardW - 24, 6, 3);
+        ctx.fillStyle = memMeta.color;
+        ctx.fill();
+
+        const artSize = Math.min(cardW * 0.56, cardH * 0.5);
+        const cx = x + cardW / 2;
+        const cy = y + 28 + artSize / 2;
+        const imgObj = loadedImgs[idx];
+
+        ctx.save();
+        if (item.category === 'badge') {
+          ctx.beginPath();
+          ctx.arc(cx, cy, artSize / 2, 0, Math.PI * 2);
+          ctx.closePath();
+        } else {
+          drawRoundedRect(ctx, cx - artSize / 2, cy - artSize / 2, artSize, artSize, 14);
+        }
+        ctx.clip();
+
+        if (imgObj) {
+          ctx.drawImage(imgObj, cx - artSize / 2, cy - artSize / 2, artSize, artSize);
+        } else {
+          ctx.fillStyle = memMeta.light;
+          ctx.fillRect(cx - artSize / 2, cy - artSize / 2, artSize, artSize);
+          ctx.fillStyle = memMeta.color;
+          ctx.beginPath();
+          ctx.arc(cx, cy - 6, artSize * 0.22, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = memMeta.dark;
+          ctx.font = 'bold 13px "Inter", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(memMeta.en, cx, cy + artSize * 0.28);
+        }
+        ctx.restore();
+
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = memMeta.color;
+        if (item.category === 'badge') {
+          ctx.beginPath();
+          ctx.arc(cx, cy, artSize / 2, 0, Math.PI * 2);
+          ctx.stroke();
+        } else {
+          drawRoundedRect(ctx, cx - artSize / 2, cy - artSize / 2, artSize, artSize, 14);
+          ctx.stroke();
+        }
+
+        const textTop = cy + artSize / 2 + 24;
+        ctx.textAlign = 'center';
+        ctx.fillStyle = isDark ? '#f8fafc' : '#0f172a';
+        ctx.font = 'bold 16px "Noto Sans TC", "Noto Sans JP", sans-serif';
+        ctx.fillText(getMemberName(item.member), cx, textTop);
+
+        ctx.fillStyle = isDark ? '#cbd5e1' : '#334155';
+        ctx.font = '500 13px "Noto Sans TC", "Noto Sans JP", sans-serif';
+        const varLines = wrapCanvasText(ctx, getVariantName(item), cardW - 22);
+        varLines.forEach((ln, li) => {
+          ctx.fillText(ln, cx, textTop + 20 + li * 17);
+        });
+
+        ctx.fillStyle = isDark ? '#64748b' : '#94a3b8';
+        ctx.font = '400 11px "Noto Sans TC", "Noto Sans JP", sans-serif';
+        const serLines = wrapCanvasText(ctx, getSeriesName(item), cardW - 22);
+        if (serLines[0]) {
+          ctx.fillText(serLines[0], cx, y + cardH - 12);
+        }
+      });
+
+      ctx.textAlign = 'center';
+      ctx.fillStyle = isDark ? '#64748b' : '#94a3b8';
+      ctx.font = '500 13px "Inter", "Noto Sans TC", sans-serif';
+      ctx.fillText("Generated by MyGO!!!!! Goods Catalog  •  ©BanG Dream! Project", width / 2, height - 18);
+    }
+
+    // =========================================================================
+    // 9. 唯讀展示網址生成與解析（Firestore showcases/{uid} ＋ 離線快照相容）
+    // =========================================================================
+    function encodeShowcasePayload(payloadObj) {
+      const jsonStr = JSON.stringify(payloadObj);
+      const bytes = new TextEncoder().encode(jsonStr);
+      let bin = '';
+      bytes.forEach(b => (bin += String.fromCharCode(b)));
+      return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    }
+
+    function decodeShowcasePayload(encoded) {
+      try {
+        let b64 = encoded.replace(/-/g, '+').replace(/_/g, '/');
+        while (b64.length % 4) b64 += '=';
+        const bin = atob(b64);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        return JSON.parse(new TextDecoder().decode(bytes));
+      } catch (e) {
+        return null;
+      }
+    }
+
+    async function buildAndSyncShowcaseUrl() {
+      const nick = document.getElementById('share-input-nickname').value.trim() || currentUser?.displayName || 'MyGO Collector';
+      const bio = document.getElementById('share-input-bio').value.trim();
+      showcaseProfile = { nickname: nick, bio };
+      localStorage.setItem(STORAGE_KEYS.SHOWCASE_META, JSON.stringify(showcaseProfile));
+
+      const baseUrl = `${window.location.origin}${window.location.pathname}`;
+
+      // 若已登入 Firebase 雲端帳號，寫入 showcases/{uid} 並產生簡短專屬 ?showcase={uid} 網址
+      if (currentUser && !currentUser.isDemo && firebaseCtx) {
+        try {
+          const { db, fns } = firebaseCtx;
+          const docRef = fns.doc(db, 'showcases', currentUser.uid);
+          await fns.setDoc(docRef, {
+            nickname: nick,
+            bio,
+            items,
+            updatedAt: new Date().toISOString()
+          });
+          const uidUrl = `${baseUrl}?showcase=${encodeURIComponent(currentUser.uid)}`;
+          document.getElementById('share-generated-url').value = uidUrl;
+          return uidUrl;
+        } catch (err) {
+          console.warn('Firestore showcase save fallback to snapshot:', err);
+        }
+      }
+
+      // 離線本機體驗模式下，壓縮為可跨裝置開啟的快照參數網址
+      const masterMap = Object.fromEntries(MASTER_ITEMS.map(m => [m.id, m]));
+      const statusEntries = [];
+      const customItems = [];
+      items.forEach(it => {
+        if (masterMap[it.id]) {
+          if (it.status !== 'missing' || it.count > 0 || it.note || it.image) {
+            statusEntries.push([it.id, it.status, it.count || 0, it.note || '', it.image || '']);
+          }
+        } else {
+          customItems.push(it);
+        }
+      });
+
+      const encoded = encodeShowcasePayload({ n: nick, b: bio, s: statusEntries, c: customItems });
+      const snapUrl = `${baseUrl}?showcase=${encoded}`;
+      document.getElementById('share-generated-url').value = snapUrl;
+      return snapUrl;
+    }
+
+    function applyShowcaseSnapshot(snapshot) {
+      if (!snapshot) return false;
+      isShowcaseMode = true;
+      showcaseProfile = {
+        nickname: snapshot.n || snapshot.nickname || 'MyGO Fan',
+        bio: snapshot.b || snapshot.bio || ''
+      };
+
+      if (Array.isArray(snapshot.items)) {
+        items = snapshot.items;
+      } else {
+        const cloned = JSON.parse(JSON.stringify(MASTER_ITEMS));
+        const map = Object.fromEntries(cloned.map(m => [m.id, m]));
+        if (Array.isArray(snapshot.s)) {
+          snapshot.s.forEach(([id, st, cnt, nt, img]) => {
+            if (map[id]) {
+              map[id].status = st || 'missing';
+              map[id].count = Number(cnt) || 0;
+              map[id].note = nt || '';
+              if (img) map[id].image = img;
+            }
+          });
+        }
+        const custom = Array.isArray(snapshot.c) ? snapshot.c : [];
+        items = [...custom, ...cloned];
+      }
+
+      updateModeUI();
+      renderAll();
+      return true;
+    }
+
+    async function loadShowcaseFromFirestore(uid) {
+      if (!firebaseCtx) return;
+      try {
+        const { db, fns } = firebaseCtx;
+        const docRef = fns.doc(db, 'showcases', uid);
+        const snap = await fns.getDoc(docRef);
+        if (snap.exists()) {
+          applyShowcaseSnapshot(snap.data());
+        }
+      } catch (e) {
+        console.warn('Showcase fetch failed:', e);
+      }
+    }
+
+    function openShareModal() {
+      if (!currentUser || isShowcaseMode) return;
+      try {
+        const savedMeta = JSON.parse(localStorage.getItem(STORAGE_KEYS.SHOWCASE_META) || 'null');
+        if (savedMeta) showcaseProfile = savedMeta;
+      } catch (e) {}
+
+      document.getElementById('share-input-nickname').value = showcaseProfile.nickname || currentUser.displayName || 'MyGO Collector';
+      document.getElementById('share-input-bio').value = showcaseProfile.bio || '';
+      buildAndSyncShowcaseUrl();
+
+      const modal = document.getElementById('share-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeShareModal() {
+      const modal = document.getElementById('share-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    // =========================================================================
+    // 10. 狀態切換、詳情彈窗、新增編輯與 JSON 備份
     // =========================================================================
     async function cycleStatus(id) {
-      if (!currentUser) {
+      if (!currentUser || isShowcaseMode) {
         openDetailModal(id);
         return;
       }
@@ -2215,7 +3013,10 @@
         noteRow.classList.add('hidden');
       }
 
-      if (currentUser) {
+      if (isShowcaseMode) {
+        document.getElementById('btn-detail-login').classList.add('hidden');
+        document.getElementById('btn-detail-edit').classList.add('hidden');
+      } else if (currentUser) {
         document.getElementById('btn-detail-login').classList.add('hidden');
         document.getElementById('btn-detail-edit').classList.remove('hidden');
       } else {
@@ -2224,7 +3025,8 @@
       }
 
       const visual = item.image
-        ? `<img src="${escapeHtml(item.image)}" alt="${escapeHtml(getVariantName(item))}" class="w-full h-full object-cover" />`
+        ? `<img src="${escapeHtml(item.image)}" alt="${escapeHtml(getVariantName(item))}" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+           ${buildVectorArt(item, memMeta, true)}`
         : buildVectorArt(item, memMeta, false);
 
       document.getElementById('detail-visual-container').innerHTML = `
@@ -2248,7 +3050,7 @@
     }
 
     function copyMissingList() {
-      if (!currentUser) return;
+      if (!currentUser && !isShowcaseMode) return;
       const t = tr();
       const missing = items.filter(item => {
         if (item.status !== 'missing') return false;
@@ -2282,22 +3084,25 @@
         });
       });
 
+      copyTextFallback(lines.join('\n'), t.toastCopiedMissing(missing.length));
+    }
+
+    function copyTextFallback(text, successMsg) {
       const ta = document.createElement('textarea');
-      ta.value = lines.join('\n');
+      ta.value = text;
       ta.style.position = 'fixed';
       ta.style.opacity = '0';
       document.body.appendChild(ta);
       ta.select();
       try {
         document.execCommand('copy');
-        showToast(t.toastCopiedMissing(missing.length));
+        showToast(successMsg);
       } catch (e) {
         showToast('Copy failed');
       }
       document.body.removeChild(ta);
     }
 
-    // 驗證彈窗控制
     function openAuthModal() {
       document.getElementById('auth-error-box').classList.add('hidden');
       const modal = document.getElementById('auth-modal');
@@ -2330,9 +3135,8 @@
       }
     }
 
-    // 新增 / 編輯彈窗控制
     function openAddModal() {
-      if (!currentUser) return;
+      if (!currentUser || isShowcaseMode) return;
       const t = tr();
       document.getElementById('ui-item-modal-title').textContent = t.modalAddTitle;
       document.getElementById('field-id').value = '';
@@ -2357,7 +3161,7 @@
     }
 
     function openEditModal(id) {
-      if (!currentUser) return;
+      if (!currentUser || isShowcaseMode) return;
       const item = items.find(i => i.id === id);
       if (!item) return;
 
@@ -2395,7 +3199,7 @@
       const box = document.getElementById('modal-image-preview');
       const clr = document.getElementById('btn-clear-image');
       if (src) {
-        box.innerHTML = `<img src="${escapeHtml(src)}" class="w-full h-full object-cover" />`;
+        box.innerHTML = `<img src="${escapeHtml(src)}" class="w-full h-full object-cover" onerror="this.parentElement.textContent='圖片載入失敗';" />`;
         clr.classList.remove('hidden');
       } else {
         box.textContent = tr().defaultIconText;
@@ -2440,14 +3244,14 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `mygo_merch_catalog_${new Date().toISOString().slice(0, 10)}.json`;
+      a.download = `mygo_goods_catalog_${new Date().toISOString().slice(0, 10)}.json`;
       a.click();
       URL.revokeObjectURL(url);
       showToast('已匯出個人圖鑑 JSON 備份檔');
     }
 
     function importJSON(file) {
-      if (!currentUser) return;
+      if (!currentUser || isShowcaseMode) return;
       const reader = new FileReader();
       reader.onload = async e => {
         try {
@@ -2468,7 +3272,7 @@
           }));
           renderAll();
           await persistPersonalData();
-          showToast(`成功匯入 ${items.length} 件周邊並儲存！`);
+          showToast(`成功匯入 ${items.length} 件周邊並同步！`);
         } catch (err) {
           showToast('匯入失敗：JSON 檔案格式不正確');
         }
@@ -2477,36 +3281,37 @@
     }
 
     // =========================================================================
-    // 9. DOMContentLoaded 立即啟動（0ms 渲染，絕無卡死）
+    // 11. DOMContentLoaded 立即啟動（0ms 秒開渲染）
     // =========================================================================
     document.addEventListener('DOMContentLoaded', () => {
-      // 1. 立即套用語言與渲染完整公開圖鑑
-      document.documentElement.lang = currentLang === 'zh' ? 'zh-Hant' : currentLang;
-      updateStaticLabels();
+      detectDefaultLanguage();
 
-      // 若之前已透過快速登入過，立即還原個人進度
-      const savedDemoUser = localStorage.getItem(STORAGE_KEYS.DEMO_USER);
-      if (savedDemoUser) {
-        try {
-          activatePersonalSession(JSON.parse(savedDemoUser));
-        } catch (e) {
+      const urlParams = new URLSearchParams(window.location.search);
+      const showcaseParam = urlParams.get('showcase');
+      if (showcaseParam && showcaseParam.length > 40 && applyShowcaseSnapshot(decodeShowcasePayload(showcaseParam))) {
+        // 已進入離線快照唯讀展示櫃模式
+      } else {
+        const savedDemoUser = localStorage.getItem(STORAGE_KEYS.DEMO_USER);
+        if (savedDemoUser) {
+          try {
+            activatePersonalSession(JSON.parse(savedDemoUser));
+          } catch (e) {
+            updateModeUI();
+            renderAll();
+          }
+        } else {
           updateModeUI();
           renderAll();
         }
-      } else {
-        updateModeUI();
-        renderAll();
       }
 
-      // 2. 背景非同步安全啟動 Firebase（不阻擋畫面）
+      // 背景非同步初始化 Firebase（絕不阻塞主畫面）
       initFirebaseInBackground();
 
-      // 3. 語言切換綁定
       document.querySelectorAll('.lang-btn').forEach(btn => {
-        btn.addEventListener('click', () => applyLanguage(btn.dataset.lang));
+        btn.addEventListener('click', () => applyLanguage(btn.dataset.lang, true));
       });
 
-      // 4. 驗證與登入事件綁定
       document.getElementById('btn-open-auth').addEventListener('click', openAuthModal);
       document.getElementById('btn-banner-login').addEventListener('click', openAuthModal);
       document.getElementById('btn-close-auth').addEventListener('click', closeAuthModal);
@@ -2517,7 +3322,6 @@
       document.getElementById('tab-auth-login').addEventListener('click', () => switchAuthTab('login'));
       document.getElementById('tab-auth-register').addEventListener('click', () => switchAuthTab('register'));
 
-      // 快速本機帳號登入
       document.getElementById('btn-quick-demo-login').addEventListener('click', () => {
         activatePersonalSession({
           uid: 'local-mygo-collector',
@@ -2527,15 +3331,14 @@
           isDemo: true
         });
         closeAuthModal();
-        showToast('已進入個人收集模式！點擊卡片即可記錄收集狀態');
+        showToast('已進入本機體驗模式！點擊卡片即可記錄收集狀態');
       });
 
-      // Google 雲端登入
       document.getElementById('btn-google-login').addEventListener('click', async () => {
         const errBox = document.getElementById('auth-error-box');
         errBox.classList.add('hidden');
         if (!firebaseCtx) {
-          errBox.textContent = '目前尚未設定外部 Firebase Config，請先點擊上方「快速登入（本機即時存檔）」或貼入 Firebase 設定。';
+          errBox.textContent = 'Firebase 正在初始化中，請稍候 1 秒再點擊一次。';
           errBox.classList.remove('hidden');
           return;
         }
@@ -2550,13 +3353,12 @@
         }
       });
 
-      // Email 雲端登入 / 註冊
       document.getElementById('email-auth-form').addEventListener('submit', async e => {
         e.preventDefault();
         const errBox = document.getElementById('auth-error-box');
         errBox.classList.add('hidden');
         if (!firebaseCtx) {
-          errBox.textContent = '目前尚未設定外部 Firebase Config，請先使用上方「快速登入（本機即時存檔）」功能。';
+          errBox.textContent = 'Firebase 正在初始化中，請稍候 1 秒再點擊一次。';
           errBox.classList.remove('hidden');
           return;
         }
@@ -2582,7 +3384,19 @@
         showToast('已登出，切換回一般圖鑑瀏覽模式');
       });
 
-      // 5. 詳情彈窗事件
+      document.getElementById('btn-exit-showcase').addEventListener('click', () => {
+        isShowcaseMode = false;
+        const cleanUrl = `${window.location.origin}${window.location.pathname}`;
+        window.history.replaceState({}, '', cleanUrl);
+        if (currentUser) {
+          activatePersonalSession(currentUser);
+        } else {
+          items = JSON.parse(JSON.stringify(MASTER_ITEMS));
+          updateModeUI();
+          renderAll();
+        }
+      });
+
       document.getElementById('btn-close-detail').addEventListener('click', closeDetailModal);
       document.getElementById('btn-detail-close-bottom').addEventListener('click', closeDetailModal);
       document.getElementById('detail-modal').addEventListener('click', e => {
@@ -2598,7 +3412,6 @@
         if (id) openEditModal(id);
       });
 
-      // 6. 篩選與檢視切換事件
       document.querySelectorAll('.status-pill').forEach(btn => {
         btn.addEventListener('click', () => {
           filters.status = btn.dataset.status;
@@ -2612,7 +3425,7 @@
 
       document.getElementById('filter-series').addEventListener('change', e => {
         filters.series = e.target.value;
-        if (currentUser) updateStats();
+        if (currentUser || isShowcaseMode) updateStats();
         renderCatalog();
       });
 
@@ -2654,9 +3467,10 @@
         renderAll();
       });
 
-      // 7. 個人模式操作事件
       document.getElementById('btn-open-add').addEventListener('click', openAddModal);
+      document.getElementById('btn-open-png').addEventListener('click', openPngModal);
       document.getElementById('btn-copy-missing').addEventListener('click', copyMissingList);
+      document.getElementById('btn-open-share').addEventListener('click', openShareModal);
       document.getElementById('btn-export-json').addEventListener('click', exportJSON);
       document.getElementById('input-import-json').addEventListener('change', e => {
         if (e.target.files?.[0]) {
@@ -2665,7 +3479,64 @@
         }
       });
 
-      // 8. 新增/編輯彈窗事件
+      document.getElementById('btn-close-png').addEventListener('click', closePngModal);
+      document.getElementById('png-modal').addEventListener('click', e => {
+        if (e.target.id === 'png-modal') closePngModal();
+      });
+      document.getElementById('png-input-title').addEventListener('input', e => {
+        e.target.dataset.customized = 'true';
+        renderMissingPngCanvas();
+      });
+      document.getElementById('png-input-handle').addEventListener('input', renderMissingPngCanvas);
+      document.getElementById('png-select-cols').addEventListener('change', renderMissingPngCanvas);
+      document.getElementById('png-select-theme').addEventListener('change', renderMissingPngCanvas);
+
+      document.getElementById('btn-download-png').addEventListener('click', () => {
+        const canvas = document.getElementById('missing-export-canvas');
+        const link = document.createElement('a');
+        link.download = `mygo_iso_list_${new Date().toISOString().slice(0, 10)}.png`;
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+        showToast('已下載缺收一覽圖 (PNG)');
+      });
+
+      document.getElementById('btn-copy-png-clipboard').addEventListener('click', () => {
+        const canvas = document.getElementById('missing-export-canvas');
+        canvas.toBlob(async blob => {
+          if (!blob) return;
+          try {
+            await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+            showToast('已複製圖片至剪貼簿，可直接貼上至 X (Twitter)！');
+          } catch (e) {
+            showToast('瀏覽器限制剪貼簿寫入圖片，請改用「下載 PNG 圖片」');
+          }
+        }, 'image/png');
+      });
+
+      document.getElementById('btn-close-share').addEventListener('click', closeShareModal);
+      document.getElementById('btn-share-done').addEventListener('click', closeShareModal);
+      document.getElementById('share-modal').addEventListener('click', e => {
+        if (e.target.id === 'share-modal') closeShareModal();
+      });
+      document.getElementById('share-input-nickname').addEventListener('input', buildAndSyncShowcaseUrl);
+      document.getElementById('share-input-bio').addEventListener('input', buildAndSyncShowcaseUrl);
+      document.getElementById('btn-copy-share-url').addEventListener('click', async () => {
+        const url = await buildAndSyncShowcaseUrl();
+        copyTextFallback(url, '已複製唯讀展示網址！');
+      });
+      document.getElementById('btn-preview-showcase').addEventListener('click', async () => {
+        const url = await buildAndSyncShowcaseUrl();
+        closeShareModal();
+        const param = new URL(url).searchParams.get('showcase');
+        if (param) {
+          if (param.length <= 40) {
+            await loadShowcaseFromFirestore(param);
+          } else {
+            applyShowcaseSnapshot(decodeShowcasePayload(param));
+          }
+        }
+      });
+
       document.getElementById('btn-close-item-modal').addEventListener('click', closeItemModal);
       document.getElementById('btn-cancel-item-modal').addEventListener('click', closeItemModal);
       document.getElementById('item-modal').addEventListener('click', e => {
@@ -2704,7 +3575,7 @@
 
       document.getElementById('item-form').addEventListener('submit', async e => {
         e.preventDefault();
-        if (!currentUser) return;
+        if (!currentUser || isShowcaseMode) return;
         const editId = document.getElementById('field-id').value;
         const prev = editId ? items.find(i => i.id === editId) : null;
         const inSeries = document.getElementById('field-series').value.trim();
@@ -2742,7 +3613,7 @@
       });
 
       document.getElementById('btn-delete-item').addEventListener('click', async () => {
-        if (!currentUser) return;
+        if (!currentUser || isShowcaseMode) return;
         const editId = document.getElementById('field-id').value;
         if (!editId) return;
         items = items.filter(i => i.id !== editId);
