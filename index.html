@@ -257,10 +257,10 @@
       </div>
     </div>
 
-    <!-- 官方網站與周邊傳送門捷徑列（自動多行換行，確保所有官方連結 100% 完整顯示） -->
+    <!-- 官方網站與周邊傳送門捷徑列（獨立橫向滾動容器 + 右側充足安全緩衝） -->
     <div class="w-full max-w-full min-w-0 box-border bg-[#EAF6FC]/65 border-t border-[#3388BB]/15">
       <div class="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 min-w-0 box-border">
-        <div class="w-full max-w-full py-2 flex flex-wrap items-center gap-1.5 sm:gap-2">
+        <div class="w-full max-w-full overflow-x-auto no-scrollbar py-1.5 flex items-center gap-2 flex-nowrap">
           <span class="shrink-0 whitespace-nowrap text-[11px] font-bold text-[#3388BB] flex items-center gap-1 pr-1">
             <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
               <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
@@ -268,15 +268,15 @@
             </svg>
             <span id="ui-official-portal">官方傳送門：</span>
           </span>
-          <div id="header-official-links" class="flex flex-wrap items-center gap-1.5 max-w-full min-w-0"></div>
+          <div id="header-official-links" class="flex items-center gap-1.5 shrink-0 pr-8"></div>
         </div>
       </div>
     </div>
 
-    <!-- 周邊品類分頁標籤（改為乾淨多行自動換行，所有品類標籤一眼全覽、絕不切邊） -->
+    <!-- 周邊品類水平分頁標籤（獨立橫向滾動容器 + 右側充足留白 pr-8 防止裁切） -->
     <div class="w-full max-w-full min-w-0 box-border bg-slate-50/90 border-t border-slate-200/70">
       <div class="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 min-w-0 box-border">
-        <div id="category-tabs" class="w-full max-w-full flex flex-wrap items-center gap-1.5 sm:gap-2 py-2.5"></div>
+        <div id="category-tabs" class="w-full max-w-full overflow-x-auto no-scrollbar flex items-center gap-1.5 flex-nowrap py-2 pr-8"></div>
       </div>
     </div>
   </header>
