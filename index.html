@@ -143,22 +143,6 @@
             >
               <span id="ui-btn-share">🔗 分享展示網址</span>
             </button>
-
-            <button
-              id="btn-export-json"
-              type="button"
-              class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-medium transition cursor-pointer"
-            >
-              <span id="ui-btn-export">匯出 JSON</span>
-            </button>
-
-            <label
-              for="input-import-json"
-              class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-medium transition cursor-pointer"
-            >
-              <span id="ui-btn-import">匯入 JSON</span>
-              <input id="input-import-json" type="file" accept=".json,application/json" class="hidden" />
-            </label>
           </div>
 
           <!-- 帳號登入 / 已登入資訊膠囊 -->
@@ -937,8 +921,6 @@
         btnExportPng: '🖼️ 匯出缺收圖 (PNG)',
         btnCopyMissing: '📋 複製缺收清單',
         btnShare: '🔗 分享展示網址',
-        btnExport: '匯出 JSON',
-        btnImport: '匯入 JSON',
         btnLogin: '登入 / 註冊',
         btnLogout: '登出',
         syncLocal: '💾 本機體驗模式',
@@ -1065,8 +1047,6 @@
         btnExportPng: '🖼️ 未所持一覧画像 (PNG)',
         btnCopyMissing: '📋 未所持リストコピー',
         btnShare: '🔗 共有URL発行',
-        btnExport: 'JSON書出',
-        btnImport: 'JSON読込',
         btnLogin: 'ログイン / 新規登録',
         btnLogout: 'ログアウト',
         syncLocal: '💾 ローカル体験モード',
@@ -1193,8 +1173,6 @@
         btnExportPng: '🖼️ Export ISO PNG',
         btnCopyMissing: '📋 Copy ISO List',
         btnShare: '🔗 Share Showcase',
-        btnExport: 'Export JSON',
-        btnImport: 'Import JSON',
         btnLogin: 'Sign In / Sign Up',
         btnLogout: 'Sign Out',
         syncLocal: '💾 Local Demo Mode',
@@ -1836,8 +1814,6 @@
       document.getElementById('ui-btn-export-png').textContent = t.btnExportPng;
       document.getElementById('ui-btn-copy-missing').textContent = t.btnCopyMissing;
       document.getElementById('ui-btn-share').textContent = t.btnShare;
-      document.getElementById('ui-btn-export').textContent = t.btnExport;
-      document.getElementById('ui-btn-import').textContent = t.btnImport;
       document.getElementById('ui-btn-login').textContent = t.btnLogin;
       document.getElementById('btn-logout').textContent = t.btnLogout;
       document.getElementById('ui-guest-banner').innerHTML = t.guestBanner;
@@ -3239,47 +3215,6 @@
       });
     }
 
-    function exportJSON() {
-      const blob = new Blob([JSON.stringify(items, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `mygo_goods_catalog_${new Date().toISOString().slice(0, 10)}.json`;
-      a.click();
-      URL.revokeObjectURL(url);
-      showToast('已匯出個人圖鑑 JSON 備份檔');
-    }
-
-    function importJSON(file) {
-      if (!currentUser || isShowcaseMode) return;
-      const reader = new FileReader();
-      reader.onload = async e => {
-        try {
-          const parsed = JSON.parse(e.target.result);
-          if (!Array.isArray(parsed)) throw new Error('Invalid JSON');
-          items = parsed.map((it, idx) => ({
-            id: it.id || `mygo-${Date.now()}-${idx}`,
-            category: CATEGORY_MAP[it.category] ? it.category : 'other',
-            member: MEMBER_MAP[it.member] ? it.member : 'group',
-            series: it.series || '未分類系列',
-            releaseDate: it.releaseDate || '',
-            variant: it.variant || '一般款',
-            officialUrl: it.officialUrl || 'https://bang-dream.com/goods',
-            status: ['owned', 'preordered', 'missing'].includes(it.status) ? it.status : 'missing',
-            count: Number(it.count) || 0,
-            image: it.image || '',
-            note: it.note || ''
-          }));
-          renderAll();
-          await persistPersonalData();
-          showToast(`成功匯入 ${items.length} 件周邊並同步！`);
-        } catch (err) {
-          showToast('匯入失敗：JSON 檔案格式不正確');
-        }
-      };
-      reader.readAsText(file);
-    }
-
     // =========================================================================
     // 11. DOMContentLoaded 立即啟動（0ms 秒開渲染）
     // =========================================================================
@@ -3471,13 +3406,6 @@
       document.getElementById('btn-open-png').addEventListener('click', openPngModal);
       document.getElementById('btn-copy-missing').addEventListener('click', copyMissingList);
       document.getElementById('btn-open-share').addEventListener('click', openShareModal);
-      document.getElementById('btn-export-json').addEventListener('click', exportJSON);
-      document.getElementById('input-import-json').addEventListener('change', e => {
-        if (e.target.files?.[0]) {
-          importJSON(e.target.files[0]);
-          e.target.value = '';
-        }
-      });
 
       document.getElementById('btn-close-png').addEventListener('click', closePngModal);
       document.getElementById('png-modal').addEventListener('click', e => {
