@@ -4,26 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>MyGO!!!!! 周邊收集圖鑑 | MyGO!!!!! Goods Catalog</title>
-  <meta name="description" content="BanG Dream! It's MyGO!!!!! 全系列官方周邊收集圖鑑，支援三語切換、收集進度雲端同步、缺收一覽圖匯出與唯讀展示櫃分享。" />
-
-  <!-- 瀏覽器分頁羅盤小圖示 (Favicon) -->
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%233388BB'/%3E%3Cstop offset='100%25' stop-color='%232A9D8F'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Ccircle cx='32' cy='32' r='20' fill='none' stroke='%23ffffff' stroke-width='4'/%3E%3Cpolygon points='32,14 37.5,26.5 50,32 37.5,37.5 32,50 26.5,37.5 14,32 26.5,26.5' fill='%23ffffff'/%3E%3C/svg%3E" />
-
-  <!-- Open Graph / 社群網址縮圖卡片 (LINE / Discord / Facebook) -->
-  <meta property="og:type" content="website" />
-  <meta property="og:site_name" content="MyGO!!!!! Goods Catalog" />
-  <meta property="og:url" content="https://danny540314.github.io/mygo-catalog/" />
-  <meta property="og:title" content="MyGO!!!!! 周邊收集圖鑑 | MyGO!!!!! Goods Catalog" />
-  <meta property="og:description" content="BanG Dream! It's MyGO!!!!! 全系列官方周邊收集圖鑑・支援收集進度雲端同步、缺收圖匯出與展示櫃分享。" />
-  <meta property="og:image" content="https://danny540314.github.io/mygo-catalog/og-image.png" />
-  <meta property="og:image:width" content="1200" />
-  <meta property="og:image:height" content="630" />
-
-  <!-- X (Twitter) 網址預覽大圖卡片 -->
-  <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="MyGO!!!!! 周邊收集圖鑑 | MyGO!!!!! Goods Catalog" />
-  <meta name="twitter:description" content="BanG Dream! It's MyGO!!!!! 全系列官方周邊收集圖鑑・支援收集進度雲端同步、缺收圖匯出與展示櫃分享。" />
-  <meta name="twitter:image" content="https://danny540314.github.io/mygo-catalog/og-image.png" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -41,6 +21,23 @@
     .no-scrollbar {
       -ms-overflow-style: none;
       scrollbar-width: none;
+    }
+
+    /* 智慧隱藏式導覽列（Auto-Hide Sticky Header） */
+    .smart-sticky-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      transform: translateY(0);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease;
+      will-change: transform;
+    }
+    .smart-sticky-header.header-hidden {
+      transform: translateY(-100%);
+      pointer-events: none;
+    }
+    .smart-sticky-header.header-scrolled {
+      box-shadow: 0 6px 20px -4px rgba(15, 23, 42, 0.08), 0 2px 6px -1px rgba(15, 23, 42, 0.04);
     }
 
     .merch-visual {
@@ -85,8 +82,8 @@
 </head>
 <body class="min-h-screen pb-14">
 
-  <!-- 頂部固定導覽列 -->
-  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200/85 shadow-2xs">
+  <!-- 智慧隱藏式頂部導覽列（Auto-Hide Sticky Header） -->
+  <header id="main-header" class="smart-sticky-header bg-white/95 backdrop-blur-md border-b border-slate-200/85 shadow-2xs">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
       <!-- 第一列：品牌標題（左）＋ 三語切換與個人帳號膠囊（右） -->
       <div class="flex flex-wrap items-center justify-between gap-3">
@@ -269,7 +266,7 @@
 
     <!-- 官方網站與周邊傳送門捷徑列 -->
     <div class="bg-[#EAF6FC]/65 border-t border-[#3388BB]/15">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-1.5 flex items-center gap-2 overflow-x-auto no-scrollbar">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-1.5 flex items-center md:flex-wrap gap-2 overflow-x-auto no-scrollbar md:overflow-visible">
         <span class="shrink-0 text-[11px] font-bold text-[#3388BB] flex items-center gap-1 pr-1">
           <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
             <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
@@ -277,14 +274,30 @@
           </svg>
           <span id="ui-official-portal">官方傳送門：</span>
         </span>
-        <div id="header-official-links" class="flex items-center gap-1.5 shrink-0"></div>
+        <div id="header-official-links" class="flex items-center md:flex-wrap gap-1.5 shrink-0 md:shrink"></div>
       </div>
     </div>
 
     <!-- 周邊品類水平分頁標籤 -->
     <div class="bg-slate-50/90 border-t border-slate-200/70">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div id="category-tabs" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-2"></div>
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative flex items-center">
+        <button
+          id="btn-cat-scroll-left"
+          type="button"
+          aria-label="Scroll categories left"
+          class="hidden md:hidden shrink-0 mr-1 w-7 h-7 rounded-full bg-white border border-slate-200 shadow-xs text-slate-600 hover:text-[#3388BB] items-center justify-center text-xs cursor-pointer"
+        >
+          ‹
+        </button>
+        <div id="category-tabs" class="flex-1 flex items-center md:flex-wrap gap-1.5 overflow-x-auto no-scrollbar md:overflow-visible py-2 scroll-smooth"></div>
+        <button
+          id="btn-cat-scroll-right"
+          type="button"
+          aria-label="Scroll categories right"
+          class="hidden md:hidden shrink-0 ml-1 w-7 h-7 rounded-full bg-white border border-slate-200 shadow-xs text-slate-600 hover:text-[#3388BB] items-center justify-center text-xs cursor-pointer"
+        >
+          ›
+        </button>
       </div>
     </div>
   </header>
@@ -2112,6 +2125,24 @@
           renderAll();
         });
       });
+
+      updateCategoryScrollButtons();
+    }
+
+    function updateCategoryScrollButtons() {
+      const el = document.getElementById('category-tabs');
+      const leftBtn = document.getElementById('btn-cat-scroll-left');
+      const rightBtn = document.getElementById('btn-cat-scroll-right');
+      if (!el || !leftBtn || !rightBtn) return;
+
+      const isMobile = window.innerWidth < 768;
+      const canScrollLeft = isMobile && el.scrollLeft > 4;
+      const canScrollRight = isMobile && (el.scrollLeft + el.clientWidth < el.scrollWidth - 4);
+
+      leftBtn.classList.toggle('hidden', !canScrollLeft);
+      leftBtn.classList.toggle('flex', canScrollLeft);
+      rightBtn.classList.toggle('hidden', !canScrollRight);
+      rightBtn.classList.toggle('flex', canScrollRight);
     }
 
     function renderMemberFilters() {
@@ -3243,9 +3274,80 @@
     }
 
     // =========================================================================
-    // 11. DOMContentLoaded 立即啟動（0ms 秒開渲染）
+    // 11. 智慧隱藏式導覽列（Auto-Hide Sticky Header）滾動偵測邏輯
+    // =========================================================================
+    function initSmartStickyHeader() {
+      const header = document.getElementById('main-header');
+      if (!header) return;
+
+      let lastScrollY = Math.max(0, window.scrollY || window.pageYOffset || 0);
+      let ticking = false;
+      const DOWN_THRESHOLD = 6; // 往下滑動防抖閾值 (px)
+      const UP_THRESHOLD = 4;   // 往上回滑靈敏觸發閾值 (px)
+
+      const updateHeaderVisibility = () => {
+        const currentScrollY = Math.max(0, window.scrollY || window.pageYOffset || 0);
+        // 動態計算最頂端緩衝區（約導覽列高度的 55%，最少 64px）
+        const topBuffer = Math.max(64, Math.round(header.offsetHeight * 0.55));
+        const delta = currentScrollY - lastScrollY;
+
+        // 離開最頂端時增添懸浮層次陰影
+        if (currentScrollY > 12) {
+          header.classList.add('header-scrolled');
+        } else {
+          header.classList.remove('header-scrolled');
+        }
+
+        // 在最頂端緩衝區內：永遠顯示並固定
+        if (currentScrollY <= topBuffer) {
+          header.classList.remove('header-hidden');
+          lastScrollY = currentScrollY;
+          ticking = false;
+          return;
+        }
+
+        // 往下滑動且離開緩衝區：立即取消固定感並平滑往上收起
+        if (delta > 0) {
+          if (delta > DOWN_THRESHOLD) {
+            header.classList.add('header-hidden');
+            lastScrollY = currentScrollY;
+          } else if (header.classList.contains('header-hidden')) {
+            // 已收起狀態下持續追蹤最低點，確保一旦反轉往上滑動即可立即觸發
+            lastScrollY = currentScrollY;
+          }
+        }
+        // 稍微往回（往上）滑動：無論滑到頁面多深，馬上滑出恢復固定
+        else if (delta < 0) {
+          if (delta < -UP_THRESHOLD) {
+            header.classList.remove('header-hidden');
+            lastScrollY = currentScrollY;
+          } else if (!header.classList.contains('header-hidden')) {
+            // 已顯示狀態下持續追蹤最高點，確保一旦反轉往下滑動即可順暢收起
+            lastScrollY = currentScrollY;
+          }
+        }
+
+        ticking = false;
+      };
+
+      window.addEventListener('scroll', () => {
+        if (!ticking) {
+          window.requestAnimationFrame(updateHeaderVisibility);
+          ticking = true;
+        }
+      }, { passive: true });
+
+      // 鍵盤 Tab 聚焦到導覽列內的元素時自動滑出，確保無障礙操作順暢
+      header.addEventListener('focusin', () => {
+        header.classList.remove('header-hidden');
+      });
+    }
+
+    // =========================================================================
+    // 12. DOMContentLoaded 立即啟動（0ms 秒開渲染）
     // =========================================================================
     document.addEventListener('DOMContentLoaded', () => {
+      initSmartStickyHeader();
       detectDefaultLanguage();
 
       const urlParams = new URLSearchParams(window.location.search);
@@ -3273,6 +3375,16 @@
       document.querySelectorAll('.lang-btn').forEach(btn => {
         btn.addEventListener('click', () => applyLanguage(btn.dataset.lang, true));
       });
+
+      const catTabsEl = document.getElementById('category-tabs');
+      const btnCatLeft = document.getElementById('btn-cat-scroll-left');
+      const btnCatRight = document.getElementById('btn-cat-scroll-right');
+      if (catTabsEl && btnCatLeft && btnCatRight) {
+        btnCatLeft.addEventListener('click', () => catTabsEl.scrollBy({ left: -180, behavior: 'smooth' }));
+        btnCatRight.addEventListener('click', () => catTabsEl.scrollBy({ left: 180, behavior: 'smooth' }));
+        catTabsEl.addEventListener('scroll', updateCategoryScrollButtons, { passive: true });
+        window.addEventListener('resize', updateCategoryScrollButtons, { passive: true });
+      }
 
       document.getElementById('btn-open-auth').addEventListener('click', openAuthModal);
       document.getElementById('btn-banner-login').addEventListener('click', openAuthModal);
